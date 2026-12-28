@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Optimization tips &mdash; PyTables 3.11.1 documentation</title>
+  <title>Optimization tips &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -56,12 +56,38 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="index.html">User’s Guide</a></li>
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User’s Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#hierarchical-datasets-in-python">Hierarchical datasets in Python</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#contents">Contents</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorials.html">Tutorials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="libref.html">Library Reference</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Optimization tips</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#understanding-chunking">Understanding chunking</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#accelerating-your-searches">Accelerating your searches</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#compression-issues">Compression issues</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#getting-the-most-from-the-node-lru-cache">Getting the most from the node LRU cache</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#compacting-your-pytables-files">Compacting your PyTables files</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="filenode.html">filenode - simulating a filesystem with PyTables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="datatypes.html">Supported data types in PyTables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="condition_syntax.html">Condition Syntax</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parameter_files.html">PyTables parameter files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html">Utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="file_format.html">PyTables File Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#copyright-notice-and-statement-for-pytables-user-s-guide">Copyright Notice and Statement for PyTables User’s Guide</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
@@ -324,7 +350,7 @@ leaf (CArray, EArray, Table).  The first one is <a class="reference internal" hr
 returns a <a class="reference internal" href="libref/helper_classes.html#chunkinfoclassdescr"><span class="std std-ref">ChunkInfo</span></a> instance with information
 about the chunk containing the item at the given coordinates:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">carray</span> <span class="o">=</span> <span class="n">h5f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="s1">&#39;carray&#39;</span><span class="p">,</span> <span class="n">chunkshape</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,),</span> <span class="n">obj</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">carray</span> <span class="o">=</span> <span class="n">h5f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span> <span class="s1">'carray'</span><span class="p">,</span> <span class="n">chunkshape</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,),</span> <span class="n">obj</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">carray</span><span class="o">.</span><span class="n">chunk_info</span><span class="p">((</span><span class="mi">42</span><span class="p">,))</span>
 <span class="go">ChunkInfo(start=(40,), filter_mask=0, offset=4040, size=80)</span>
 </pre></div>
@@ -341,8 +367,8 @@ already have gone through dataset filters (i.e. compression):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># This is only to signal others that Blosc2 compression is used,</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># as actual parameters are stored in the chunk itself.</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">b2filters</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">Filters</span><span class="p">(</span><span class="n">complevel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">complib</span><span class="o">=</span><span class="s1">&#39;blosc2&#39;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">earray</span> <span class="o">=</span> <span class="n">h5f</span><span class="o">.</span><span class="n">create_earray</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="s1">&#39;earray&#39;</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="n">b2filters</span><span class="p">,</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">b2filters</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">Filters</span><span class="p">(</span><span class="n">complevel</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">complib</span><span class="o">=</span><span class="s1">'blosc2'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">earray</span> <span class="o">=</span> <span class="n">h5f</span><span class="o">.</span><span class="n">create_earray</span><span class="p">(</span><span class="s1">'/'</span><span class="p">,</span> <span class="s1">'earray'</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="n">b2filters</span><span class="p">,</span>
 <span class="gp">... </span>                           <span class="n">chunkshape</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,),</span> <span class="n">obj</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cdata</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">210</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">cdata_b2</span> <span class="o">=</span> <span class="n">blosc2</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cdata</span><span class="p">)</span>  <span class="c1"># compress</span>
@@ -409,10 +435,10 @@ it is its definition:</p>
 </div>
 <p>In the next sections, we will be optimizing the times for a relatively
 complex query like this:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span> <span class="k">if</span> <span class="p">(</span>
-          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col4&#39;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">lim1</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s1">&#39;col4&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lim2</span><span class="p">)</span> <span class="ow">or</span>
-          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lim3</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lim4</span><span class="p">]))</span> <span class="ow">and</span>
-          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col1&#39;</span><span class="p">]</span><span class="o">+</span><span class="mf">3.1</span><span class="o">*</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span><span class="o">+</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col3&#39;</span><span class="p">]</span><span class="o">*</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col4&#39;</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">lim5</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span> <span class="k">if</span> <span class="p">(</span>
+          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">'col4'</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">lim1</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s1">'col4'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lim2</span><span class="p">)</span> <span class="ow">or</span>
+          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">lim3</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">lim4</span><span class="p">]))</span> <span class="ow">and</span>
+          <span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">'col1'</span><span class="p">]</span><span class="o">+</span><span class="mf">3.1</span><span class="o">*</span><span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span><span class="o">+</span><span class="n">row</span><span class="p">[</span><span class="s1">'col3'</span><span class="p">]</span><span class="o">*</span><span class="n">row</span><span class="p">[</span><span class="s1">'col4'</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">lim5</span><span class="p">)</span>
           <span class="p">)]</span>
 </pre></div>
 </div>
@@ -426,10 +452,10 @@ table, through the use of the <a class="reference internal" href="libref/structu
 related query methods. This mode of selecting data is called <em>in-kernel</em>.
 Let’s see an example of an <em>in-kernel</em> query based on the <em>regular</em> one
 mentioned above:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-<span class="w">            </span><span class="sd">&#39;&#39;&#39;(((col4 &gt;= lim1) &amp; (col4 &lt; lim2)) |</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">'''(((col4 &gt;= lim1) &amp; (col4 &lt; lim2)) |</span>
 <span class="sd">               ((col2 &gt; lim3) &amp; (col2 &lt; lim4)) &amp;</span>
-<span class="sd">               ((col1+3.1*col2+col3*col4) &gt; lim5))&#39;&#39;&#39;</span><span class="p">)]</span>
+<span class="sd">               ((col1+3.1*col2+col3*col4) &gt; lim5))'''</span><span class="p">)]</span>
 </pre></div>
 </div>
 <p>This simple change of mode selection can improve search times quite a lot and
@@ -495,9 +521,9 @@ billion of rows: the data does not fit in memory.</strong></span><a class="heade
 <p>Furthermore, you can mix the <em>in-kernel</em> and <em>regular</em> selection modes for
 evaluating arbitrarily complex conditions making use of external functions.
 Look at this example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span> <span class="n">row</span><span class="p">[</span><span class="s1">&#39;var2&#39;</span><span class="p">]</span>
-           <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s1">&#39;(var3 == &quot;foo&quot;) &amp; (var1 &lt;= 20)&#39;</span><span class="p">)</span>
-           <span class="k">if</span> <span class="n">your_function</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;var2&#39;</span><span class="p">])</span> <span class="p">]</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span> <span class="n">row</span><span class="p">[</span><span class="s1">'var2'</span><span class="p">]</span>
+           <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="s1">'(var3 == "foo") &amp; (var1 &lt;= 20)'</span><span class="p">)</span>
+           <span class="k">if</span> <span class="n">your_function</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'var2'</span><span class="p">])</span> <span class="p">]</span>
 </pre></div>
 </div>
 <p>Here, we use an <em>in-kernel</em> selection to choose rows according to the values
@@ -608,12 +634,16 @@ an index, or series of indexes, can be used or not.</p>
 <li><p>((“bar” &lt;= var1) &amp; (var1 &lt; “foo”)) &amp; (var4 &gt; 0.0) (var1 is used)</p></li>
 <li><p>(var1 &gt;= “foo”) &amp; (var3 &gt; 10) (var1 and var3 are used)</p></li>
 <li><p>(var1 &gt;= “foo”) | (var3 &gt; 10) (var1 and var3 are used)</p></li>
-<li><p>~(var1 &gt;= “foo”) | ~(var3 &gt; 10) (var1 and var3 are used)</p></li>
+<li><p>~(var1 &gt;= “foo”) | ~(var2 &gt; 10) (var1 and var2 are used; var2 is an
+integer column)</p></li>
 </ul>
 <p>Example conditions where an index can <em>not</em> be used:</p>
 <ul class="simple">
 <li><p>var4 &gt; 0.0 (var4 is not indexed)</p></li>
 <li><p>var1 != 0.0 (range has two pieces)</p></li>
+<li><p>~(var1 == “foo”) (negated equality)</p></li>
+<li><p>~(var3 &gt; 10) (var3 is a floating point column; NaN rows match the negation,
+but not var3 &lt;= 10)</p></li>
 <li><p>~((“bar” &lt;= var1) &amp; (var1 &lt; “foo”)) &amp; (var4 &gt; 0.0) (negation of a complex boolean expression)</p></li>
 </ul>
 <div class="admonition note">
@@ -751,10 +781,10 @@ the table by this column would lead to locate the interesting rows in a much
 more efficient way (because they would be mostly <em>contiguous</em>).  We are going
 to confirm this guess.</p>
 <p>For the case of the query that we have been using in the previous sections:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">&#39;col2&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-<span class="w">            </span><span class="sd">&#39;&#39;&#39;(((col4 &gt;= lim1) &amp; (col4 &lt; lim2)) |</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s1">'col2'</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">'''(((col4 &gt;= lim1) &amp; (col4 &lt; lim2)) |</span>
 <span class="sd">               ((col2 &gt; lim3) &amp; (col2 &lt; lim4)) &amp;</span>
-<span class="sd">               ((col1+3.1*col2+col3*col4) &gt; lim5))&#39;&#39;&#39;</span><span class="p">)]</span>
+<span class="sd">               ((col1+3.1*col2+col3*col4) &gt; lim5))'''</span><span class="p">)]</span>
 </pre></div>
 </div>
 <p>it is possible to determine, by analysing the data distribution and the query
@@ -992,7 +1022,7 @@ can be useful for you.</p>
 </div>
 <p>So, how does this mysterious filter exactly work? From the HDF5 reference
 manual:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;The shuffle filter de-interlaces a block of data by reordering the</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"The shuffle filter de-interlaces a block of data by reordering the</span>
 <span class="nb">bytes</span><span class="o">.</span> <span class="n">All</span> <span class="n">the</span> <span class="nb">bytes</span> <span class="kn">from</span><span class="w"> </span><span class="nn">one</span> <span class="n">consistent</span> <span class="n">byte</span> <span class="n">position</span> <span class="n">of</span> <span class="n">each</span> <span class="n">data</span>
 <span class="n">element</span> <span class="n">are</span> <span class="n">placed</span> <span class="n">together</span> <span class="ow">in</span> <span class="n">one</span> <span class="n">block</span><span class="p">;</span> <span class="nb">all</span> <span class="nb">bytes</span> <span class="kn">from</span><span class="w"> </span><span class="nn">a</span> <span class="n">second</span>
 <span class="n">consistent</span> <span class="n">byte</span> <span class="n">position</span> <span class="n">of</span> <span class="n">each</span> <span class="n">data</span> <span class="n">element</span> <span class="n">are</span> <span class="n">placed</span> <span class="n">together</span> <span class="n">a</span>
@@ -1001,7 +1031,7 @@ manual:</p>
 <span class="mf">000111222333.</span> <span class="n">This</span> <span class="n">can</span> <span class="n">be</span> <span class="n">a</span> <span class="n">valuable</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">an</span> <span class="n">effective</span> <span class="n">compression</span>
 <span class="n">algorithm</span> <span class="n">because</span> <span class="n">the</span> <span class="nb">bytes</span> <span class="ow">in</span> <span class="n">each</span> <span class="n">byte</span> <span class="n">position</span> <span class="n">are</span> <span class="n">often</span> <span class="n">closely</span>
 <span class="n">related</span> <span class="n">to</span> <span class="n">each</span> <span class="n">other</span> <span class="ow">and</span> <span class="n">putting</span> <span class="n">them</span> <span class="n">together</span> <span class="n">can</span> <span class="n">increase</span> <span class="n">the</span>
-<span class="n">compression</span> <span class="n">ratio</span><span class="o">.</span><span class="s2">&quot;</span>
+<span class="n">compression</span> <span class="n">ratio</span><span class="o">.</span><span class="s2">"</span>
 </pre></div>
 </div>
 <p>In <a class="reference internal" href="#comprshufflecomparison"><span class="std std-ref">Figure 20</span></a> you can see a benchmark that
@@ -1088,7 +1118,7 @@ examples/direct-chunking.py, with a tomography-like dataset (consisting of a
 stack of 10 greyscale images) stored as an EArray, where each image
 corresponds to a chunk:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">25600</span><span class="p">,</span> <span class="mi">19200</span><span class="p">)</span>
-<span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="s1">&#39;u2&#39;</span><span class="p">)</span>
+<span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="s1">'u2'</span><span class="p">)</span>
 <span class="n">chunkshape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">*</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
 </pre></div>
 </div>
@@ -1191,10 +1221,10 @@ see which is the appropriate value of <a class="reference internal" href="parame
 fits better your needs.</p>
 <p>As an example, look at the next code:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">browse_tables</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
-    <span class="n">fileh</span> <span class="o">=</span> <span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span><span class="s1">&#39;a&#39;</span><span class="p">)</span>
+    <span class="n">fileh</span> <span class="o">=</span> <span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span><span class="s1">'a'</span><span class="p">)</span>
     <span class="n">group</span> <span class="o">=</span> <span class="n">fileh</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">newgroup</span>
     <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
-        <span class="k">for</span> <span class="n">tt</span> <span class="ow">in</span> <span class="n">fileh</span><span class="o">.</span><span class="n">walk_nodes</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s2">&quot;Table&quot;</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">tt</span> <span class="ow">in</span> <span class="n">fileh</span><span class="o">.</span><span class="n">walk_nodes</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="s2">"Table"</span><span class="p">):</span>
             <span class="n">title</span> <span class="o">=</span> <span class="n">tt</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">TITLE</span>
             <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">tt</span><span class="p">:</span>
                 <span class="k">pass</span>
@@ -1349,7 +1379,7 @@ datasets.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

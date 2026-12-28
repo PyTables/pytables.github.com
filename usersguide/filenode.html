@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>filenode - simulating a filesystem with PyTables &mdash; PyTables 3.11.1 documentation</title>
+  <title>filenode - simulating a filesystem with PyTables &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -56,12 +56,38 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul>
-<li class="toctree-l1"><a class="reference internal" href="index.html">User’s Guide</a></li>
+              <ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">User’s Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="index.html#hierarchical-datasets-in-python">Hierarchical datasets in Python</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html#contents">Contents</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="tutorials.html">Tutorials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="libref.html">Library Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="optimization.html">Optimization tips</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">filenode - simulating a filesystem with PyTables</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-is-filenode">What is filenode?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#finding-a-filenode-node">Finding a filenode node</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#filenode-simulating-files-inside-pytables">filenode - simulating files inside PyTables</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#complementary-notes">Complementary notes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#current-limitations">Current limitations</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="datatypes.html">Supported data types in PyTables</a></li>
+<li class="toctree-l3"><a class="reference internal" href="condition_syntax.html">Condition Syntax</a></li>
+<li class="toctree-l3"><a class="reference internal" href="parameter_files.html">PyTables parameter files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="utilities.html">Utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="file_format.html">PyTables File Format</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bibliography.html">Bibliography</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#copyright-notice-and-statement-for-pytables-user-s-guide">Copyright Notice and Statement for PyTables User’s Guide</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
@@ -152,17 +178,14 @@ constant and the new_node() and open_node() calls.</p>
 of a node file is expected to contain (‘file’, as we have seen).
 Although this is not expected to change, you should use filenode.NodeType
 instead of the literal ‘file’ when possible.</p>
-<p>new_node() and open_node() are the equivalent to the Python file() call (alias
-open()) for ordinary files. Their arguments differ from that of file(), but
-this is the only point where you will note the difference between working
-with a node file and working with an ordinary file.</p>
+<p>new_node() and open_node() return binary streams inside the host PyTables file.</p>
 <p>For this little tutorial, we will assume that we have a PyTables database
 opened for writing. Also, if you are somewhat lazy at typing sentences, the
 code that we are going to explain is included in the examples/filenodes1.py
 file.</p>
 <p>You can create a brand new file with these sentences:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">tables</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">h5file</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s1">&#39;fnode.h5&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">h5file</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s1">'fnode.h5'</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">)</span>
 </pre></div>
 </div>
 <section id="creating-a-new-file-node">
@@ -178,12 +201,12 @@ is returned.</p>
 <p>So let us create a new node file in the previously opened h5file PyTables
 file, named ‘fnode_test’ and placed right under the root of the database
 hierarchy. This is that command:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span> <span class="o">=</span> <span class="n">filenode</span><span class="o">.</span><span class="n">new_node</span><span class="p">(</span><span class="n">h5file</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">&#39;fnode_test&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span> <span class="o">=</span> <span class="n">filenode</span><span class="o">.</span><span class="n">new_node</span><span class="p">(</span><span class="n">h5file</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s1">'/'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'fnode_test'</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>That is basically all you need to create a file node. Simple, isn’t it? From
-that point on, you can use fnode as any opened Python file (i.e. you can
-write data, read data, lines of text and so on).</p>
+that point on, you can use fnode as a binary file. You can write bytes and read
+them back by line.</p>
 <p>new_node() accepts some more keyword arguments. You can give a title to your
 file with the title argument. You can use PyTables’ compression features with
 the filters argument. If you know beforehand the size that your file will
@@ -191,33 +214,34 @@ have, you can give its final file size in bytes to the expectedsize argument
 so that the PyTables library would be able to optimize the data access.</p>
 <p>new_node() creates a PyTables node where it is told to. To prove it, we will
 try to get the NODE_TYPE attribute from the newly created node:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">h5file</span><span class="o">.</span><span class="n">get_node_attr</span><span class="p">(</span><span class="s1">&#39;/fnode_test&#39;</span><span class="p">,</span> <span class="s1">&#39;NODE_TYPE&#39;</span><span class="p">))</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">h5file</span><span class="o">.</span><span class="n">get_node_attr</span><span class="p">(</span><span class="s1">'/fnode_test'</span><span class="p">,</span> <span class="s1">'NODE_TYPE'</span><span class="p">))</span>
 <span class="go">file</span>
 </pre></div>
 </div>
 </section>
 <section id="using-a-file-node">
 <h3>Using a file node<a class="headerlink" href="#using-a-file-node" title="Link to this heading"></a></h3>
-<p>As stated above, you can use the new node file as any other opened file. Let
-us try to write some text in and read it:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;This is a test text line.&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">fnode</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;And this is another one.&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">fnode</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">fnode</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;Of course, file methods can also be used.&quot;</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># Go back to the beginning of file.</span>
-<span class="gp">&gt;&gt;&gt;</span>
+<p>Write some bytes, then seek back to the start to read them line by line:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"This is a test text line.</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">26</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"And this is another one.</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">25</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"Of course, file methods can also be used."</span><span class="p">)</span>
+<span class="go">41</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="go">0</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">fnode</span><span class="p">:</span>
 <span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
-<span class="go">&#39;This is a test text line.\\n&#39;</span>
-<span class="go">&#39;And this is another one.\\n&#39;</span>
-<span class="go">&#39;\\n&#39;</span>
-<span class="go">&#39;Of course, file methods can also be used.&#39;</span>
+<span class="go">b'This is a test text line.\n'</span>
+<span class="go">b'And this is another one.\n'</span>
+<span class="go">b'\n'</span>
+<span class="go">b'Of course, file methods can also be used.'</span>
 </pre></div>
 </div>
-<p>This was run on a Unix system, so newlines are expressed as ‘n’. In fact,
-you can override the line separator for a file by setting its line_separator
-property to any string you want.</p>
+<p>The newline bytes are part of the data. The last write leaves the final line
+unterminated.</p>
 <p>While using a file node, you should take care of closing it <em>before</em> you
 close the PyTables host file.
 Because of the way PyTables works, your data it will not be at a risk, but
@@ -245,26 +269,30 @@ appendable file places it after the file pointer if it is on or beyond the
 end of the file, or otherwise after the existing data. Let us see an
 example:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">node</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">fnode_test</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span> <span class="o">=</span> <span class="n">filenode</span><span class="o">.</span><span class="n">open_node</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s1">&#39;a+&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span> <span class="o">=</span> <span class="n">filenode</span><span class="o">.</span><span class="n">open_node</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s1">'a+'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">fnode</span><span class="o">.</span><span class="n">readline</span><span class="p">()))</span>
-<span class="go">&#39;This is a test text line.\\n&#39;</span>
+<span class="go">b'This is a test text line.\n'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">fnode</span><span class="o">.</span><span class="n">tell</span><span class="p">())</span>
 <span class="go">26</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;This is a new line.&quot;</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">fnode</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">"This is a new line.</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">20</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">fnode</span><span class="o">.</span><span class="n">tell</span><span class="p">())</span>
+<span class="go">46</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">fnode</span><span class="o">.</span><span class="n">readline</span><span class="p">()))</span>
-<span class="go">&#39;&#39;</span>
+<span class="go">b'one.\n'</span>
 </pre></div>
 </div>
-<p>Of course, the data append process places the pointer at the end of the file,
-so the last readline() call hit EOF. Let us seek to the beginning of the file
-to see the whole contents of our file:</p>
+<p>The write appends 20 bytes to the file and advances the stream position
+from 26 to 46. Reading from that position returns the end of the second
+line. Seek to the beginning to see the appended bytes in context:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">seek</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="go">0</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">fnode</span><span class="p">:</span>
-<span class="gp">... </span>  <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
-<span class="go">&#39;This is a test text line.\\n&#39;</span>
-<span class="go">&#39;And this is another one.\\n&#39;</span>
-<span class="go">&#39;\\n&#39;</span>
-<span class="go">&#39;Of course, file methods can also be used.This is a new line.\\n&#39;</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+<span class="go">b'This is a test text line.\n'</span>
+<span class="go">b'And this is another one.\n'</span>
+<span class="go">b'\n'</span>
+<span class="go">b'Of course, file methods can also be used.This is a new line.\n'</span>
 </pre></div>
 </div>
 <p>As you can check, the last string we wrote was correctly appended at the end
@@ -281,7 +309,7 @@ have an attrs property which gives you direct access to their corresponding
 AttributeSet object.</p>
 <p>For instance, let us see how to associate MIME type metadata to our file
 node:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">content_type</span> <span class="o">=</span> <span class="s1">&#39;text/plain; charset=us-ascii&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">content_type</span> <span class="o">=</span> <span class="s1">'text/plain; charset=us-ascii'</span>
 </pre></div>
 </div>
 <p>As simple as A-B-C. You can put nearly anything in an attribute, which opens
@@ -289,33 +317,33 @@ the way to authorship, keywords, permissions and more. Moreover, there is not
 a fixed list of attributes.
 However, you should avoid names in all caps or starting with ‘_’, since
 PyTables and filenode may use them internally. Some valid examples:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="s2">&quot;Ivan Vilata i Balaguer&quot;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">creation_date</span> <span class="o">=</span> <span class="s1">&#39;2004-10-20T13:25:25+0200&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">keywords_en</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;FileNode&quot;</span><span class="p">,</span> <span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="s2">&quot;metadata&quot;</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">keywords_ca</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;FileNode&quot;</span><span class="p">,</span> <span class="s2">&quot;prova&quot;</span><span class="p">,</span> <span class="s2">&quot;metadades&quot;</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">owner</span> <span class="o">=</span> <span class="s1">&#39;ivan&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">acl</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;ivan&#39;</span><span class="p">:</span> <span class="s1">&#39;rw&#39;</span><span class="p">,</span> <span class="s1">&#39;@users&#39;</span><span class="p">:</span> <span class="s1">&#39;r&#39;</span><span class="p">}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="s2">"Ivan Vilata i Balaguer"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">creation_date</span> <span class="o">=</span> <span class="s1">'2004-10-20T13:25:25+0200'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">keywords_en</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FileNode"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">,</span> <span class="s2">"metadata"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">keywords_ca</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FileNode"</span><span class="p">,</span> <span class="s2">"prova"</span><span class="p">,</span> <span class="s2">"metadades"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">owner</span> <span class="o">=</span> <span class="s1">'ivan'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fnode</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">acl</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'ivan'</span><span class="p">:</span> <span class="s1">'rw'</span><span class="p">,</span> <span class="s1">'@users'</span><span class="p">:</span> <span class="s1">'r'</span><span class="p">}</span>
 </pre></div>
 </div>
 <p>You can check that these attributes get stored by running the ptdump command
 on the host PyTables file.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>ptdump<span class="w"> </span>-a<span class="w"> </span>fnode.h5:/fnode_test
-/fnode_test<span class="w"> </span><span class="o">(</span>EArray<span class="o">(</span><span class="m">113</span>,<span class="o">))</span><span class="w"> </span><span class="s1">&#39;&#39;</span>
+/fnode_test<span class="w"> </span><span class="o">(</span>EArray<span class="o">(</span><span class="m">113</span>,<span class="o">))</span><span class="w"> </span><span class="s1">''</span>
 /fnode_test.attrs<span class="w"> </span><span class="o">(</span>AttributeSet<span class="o">)</span>,<span class="w"> </span><span class="m">14</span><span class="w"> </span>attributes:
-<span class="o">[</span>CLASS<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;EARRAY&#39;</span>,
+<span class="o">[</span>CLASS<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'EARRAY'</span>,
 EXTDIM<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="m">0</span>,
-FLAVOR<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;numpy&#39;</span>,
-NODE_TYPE<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;file&#39;</span>,
+FLAVOR<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'numpy'</span>,
+NODE_TYPE<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'file'</span>,
 NODE_TYPE_VERSION<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="m">2</span>,
-TITLE<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;&#39;</span>,
-VERSION<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;1.2&#39;</span>,
-acl<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">{</span><span class="s1">&#39;ivan&#39;</span>:<span class="w"> </span><span class="s1">&#39;rw&#39;</span>,<span class="w"> </span><span class="s1">&#39;@users&#39;</span>:<span class="w"> </span><span class="s1">&#39;r&#39;</span><span class="o">}</span>,
-author<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;Ivan Vilata i Balaguer&#39;</span>,
-content_type<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;text/plain; charset=us-ascii&#39;</span>,
-creation_date<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;2004-10-20T13:25:25+0200&#39;</span>,
-keywords_ca<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="s1">&#39;FileNode&#39;</span>,<span class="w"> </span><span class="s1">&#39;prova&#39;</span>,<span class="w"> </span><span class="s1">&#39;metadades&#39;</span><span class="o">]</span>,
-keywords_en<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="s1">&#39;FileNode&#39;</span>,<span class="w"> </span><span class="s1">&#39;test&#39;</span>,<span class="w"> </span><span class="s1">&#39;metadata&#39;</span><span class="o">]</span>,
-owner<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">&#39;ivan&#39;</span><span class="o">]</span>
+TITLE<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">''</span>,
+VERSION<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'1.2'</span>,
+acl<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">{</span><span class="s1">'ivan'</span>:<span class="w"> </span><span class="s1">'rw'</span>,<span class="w"> </span><span class="s1">'@users'</span>:<span class="w"> </span><span class="s1">'r'</span><span class="o">}</span>,
+author<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'Ivan Vilata i Balaguer'</span>,
+content_type<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'text/plain; charset=us-ascii'</span>,
+creation_date<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'2004-10-20T13:25:25+0200'</span>,
+keywords_ca<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="s1">'FileNode'</span>,<span class="w"> </span><span class="s1">'prova'</span>,<span class="w"> </span><span class="s1">'metadades'</span><span class="o">]</span>,
+keywords_en<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="o">[</span><span class="s1">'FileNode'</span>,<span class="w"> </span><span class="s1">'test'</span>,<span class="w"> </span><span class="s1">'metadata'</span><span class="o">]</span>,
+owner<span class="w"> </span>:<span class="o">=</span><span class="w"> </span><span class="s1">'ivan'</span><span class="o">]</span>
 </pre></div>
 </div>
 <p>Note that filenode makes no assumptions about the meaning of your metadata,
@@ -370,7 +398,7 @@ interface.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

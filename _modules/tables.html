@@ -1,0 +1,471 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tables &mdash; PyTables 3.12.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+ 
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-111342564-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-111342564-1');
+</script>
+
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html">
+            
+              <img src="../_static/logo-pytables-small.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../usersguide/index.html">User’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../cookbook/index.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../development.html">Development</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev_team.html">Development Team</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">PyTables</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Module code</a></li>
+      <li class="breadcrumb-item active">tables</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for tables</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""PyTables, hierarchical datasets in Python.</span>
+
+<span class="sd">:URL: http://www.pytables.org/</span>
+
+<span class="sd">PyTables is a package for managing hierarchical datasets and designed</span>
+<span class="sd">to efficiently cope with extremely large amounts of data.</span>
+
+<span class="sd">"""</span>
+
+
+<span class="c1"># Load the blosc2 library:</span>
+<span class="c1"># 1. In tables.libs/ sibling (delvewheel, Windows-only)</span>
+<span class="c1"># 2. In tables</span>
+<span class="c1"># 3. In site-packages/blosc2/lib/ (venv, conda env, or system Python; same one where this tables is running)</span>
+<span class="c1"># 4. Without a path (default, only the filename)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_blosc2</span><span class="p">():</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">sysconfig</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+    <span class="n">search_paths</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="c1"># "delvewheel"</span>
+        <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".libs"</span><span class="p">),</span>
+        <span class="c1"># tables package</span>
+        <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span>
+        <span class="c1"># "site-packages"</span>
+        <span class="n">Path</span><span class="p">(</span><span class="n">sysconfig</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"platlib"</span><span class="p">))</span> <span class="o">/</span> <span class="s2">"blosc2"</span> <span class="o">/</span> <span class="s2">"lib"</span><span class="p">,</span>
+        <span class="c1"># "site-packages" purelib - this should be redundant</span>
+        <span class="n">Path</span><span class="p">(</span><span class="n">sysconfig</span><span class="o">.</span><span class="n">get_path</span><span class="p">(</span><span class="s2">"purelib"</span><span class="p">))</span> <span class="o">/</span> <span class="s2">"blosc2"</span> <span class="o">/</span> <span class="s2">"lib"</span><span class="p">,</span>
+        <span class="c1"># "default"</span>
+        <span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">platform_system</span> <span class="o">=</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
+    <span class="n">ext</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"so"</span>
+        <span class="k">if</span> <span class="n">platform_system</span> <span class="o">==</span> <span class="s2">"Linux"</span>
+        <span class="k">else</span> <span class="p">(</span><span class="s2">"dylib"</span> <span class="k">if</span> <span class="n">platform_system</span> <span class="o">==</span> <span class="s2">"Darwin"</span> <span class="k">else</span> <span class="s2">"dll"</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">lib_name</span> <span class="o">=</span> <span class="s2">"blosc2"</span>
+    <span class="n">lib_file</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"lib</span><span class="si">{</span><span class="n">lib_name</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">ext</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="k">for</span> <span class="n">where</span> <span class="ow">in</span> <span class="n">search_paths</span><span class="p">:</span>
+        <span class="n">lib_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">where</span><span class="p">)</span> <span class="o">/</span> <span class="n">lib_file</span>
+        <span class="k">if</span> <span class="n">where</span> <span class="o">==</span> <span class="s2">""</span> <span class="ow">or</span> <span class="n">lib_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">ctypes</span><span class="o">.</span><span class="n">CDLL</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">lib_path</span><span class="p">))</span>  <span class="c1"># may be Path in Python 3.12+</span>
+                <span class="k">return</span> <span class="kc">True</span>
+            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="k">pass</span>
+
+    <span class="kn">import</span><span class="w"> </span><span class="nn">ctypes.util</span>
+
+    <span class="k">return</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_library</span><span class="p">(</span><span class="n">lib_name</span><span class="p">)</span>
+
+
+<span class="c1"># Builds that link the extensions to Blosc2 with a library path (e.g. an</span>
+<span class="c1"># rpath or an absolute install name) do not need the library to be found here.</span>
+<span class="c1"># Only report it as missing if the extensions cannot be loaded either.</span>
+<span class="n">_blosc2_loaded</span> <span class="o">=</span> <span class="n">_load_blosc2</span><span class="p">()</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+
+<span class="c1"># Necessary imports to get versions stored on the cython extension</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_hdf5_version</span> <span class="k">as</span> <span class="n">_get_hdf5_version</span>
+<span class="k">except</span> <span class="ne">ModuleNotFoundError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+    <span class="c1"># The extensions are missing, which happens when the unbuilt package in</span>
+    <span class="c1"># the root of a PyTables source checkout is imported by mistake.</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">exc</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"tables.utilsextension"</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"setup.py"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+            <span class="s2">"Error importing tables: you should not try to import tables "</span>
+            <span class="s2">"from its source directory; please exit the PyTables source "</span>
+            <span class="s2">"tree, and relaunch your Python interpreter from there."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">raise</span>
+<span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_blosc2_loaded</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Blosc2 library not found."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">raise</span>
+
+<span class="n">hdf5_version</span> <span class="o">=</span> <span class="n">_get_hdf5_version</span><span class="p">()</span>
+<span class="sd">"""The underlying HDF5 library version number.</span>
+
+<span class="sd">.. versionadded:: 3.0</span>
+
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.atom</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>  <span class="c1"># noqa: F403</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.file</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">copy_file</span><span class="p">,</span> <span class="n">open_file</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.leaf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Leaf</span><span class="p">,</span> <span class="n">ChunkInfo</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.array</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.group</span><span class="w"> </span><span class="kn">import</span> <span class="n">Group</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cols</span><span class="p">,</span> <span class="n">Table</span><span class="p">,</span> <span class="n">Column</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">print_versions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.carray</span><span class="w"> </span><span class="kn">import</span> <span class="n">CArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.earray</span><span class="w"> </span><span class="kn">import</span> <span class="n">EArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.flavor</span><span class="w"> </span><span class="kn">import</span> <span class="n">restrict_flavors</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Filters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.vlarray</span><span class="w"> </span><span class="kn">import</span> <span class="n">VLArray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.misc.enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
+
+<span class="c1"># Import the user classes from the proper modules</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">NodeError</span><span class="p">,</span>
+    <span class="n">ChunkError</span><span class="p">,</span>
+    <span class="n">FlavorError</span><span class="p">,</span>
+    <span class="n">HDF5ExtError</span><span class="p">,</span>
+    <span class="n">FileModeError</span><span class="p">,</span>
+    <span class="n">FlavorWarning</span><span class="p">,</span>
+    <span class="n">UndoRedoError</span><span class="p">,</span>
+    <span class="n">FiltersWarning</span><span class="p">,</span>
+    <span class="n">ClosedFileError</span><span class="p">,</span>
+    <span class="n">ClosedNodeError</span><span class="p">,</span>
+    <span class="n">DataTypeWarning</span><span class="p">,</span>
+    <span class="n">NoSuchNodeError</span><span class="p">,</span>
+    <span class="n">NotChunkedError</span><span class="p">,</span>
+    <span class="n">OldIndexWarning</span><span class="p">,</span>
+    <span class="n">UndoRedoWarning</span><span class="p">,</span>
+    <span class="n">NoSuchChunkError</span><span class="p">,</span>
+    <span class="n">NaturalNameWarning</span><span class="p">,</span>
+    <span class="n">PerformanceWarning</span><span class="p">,</span>
+    <span class="n">NotChunkAlignedError</span><span class="p">,</span>
+    <span class="n">PickleNotAllowedError</span><span class="p">,</span>
+    <span class="n">PickleSecurityWarning</span><span class="p">,</span>
+    <span class="n">ExperimentalFeatureWarning</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.expression</span><span class="w"> </span><span class="kn">import</span> <span class="n">Expr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.description</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>  <span class="c1"># noqa: F403</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.unimplemented</span><span class="w"> </span><span class="kn">import</span> <span class="n">Unknown</span><span class="p">,</span> <span class="n">UnImplemented</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">is_hdf5_file</span><span class="p">,</span>
+    <span class="n">is_pytables_file</span><span class="p">,</span>
+    <span class="n">which_lib_version</span><span class="p">,</span>
+    <span class="n">blosc_compressor_list</span><span class="p">,</span>
+    <span class="n">set_blosc_max_threads</span><span class="p">,</span>
+    <span class="n">silence_hdf5_messages</span><span class="p">,</span>
+    <span class="n">blosc2_compressor_list</span><span class="p">,</span>
+    <span class="n">set_blosc2_max_threads</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="n">blosc_get_complib_info_</span> <span class="k">as</span> <span class="n">blosc_get_complib_info</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="n">blosc2_get_complib_info_</span> <span class="k">as</span> <span class="n">blosc2_get_complib_info</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">blosc_compcode_to_compname_</span> <span class="k">as</span> <span class="n">blosc_compcode_to_compname</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">blosc2_compcode_to_compname_</span> <span class="k">as</span> <span class="n">blosc2_compcode_to_compname</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="c1"># List here only the objects we want to be publicly available</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="c1"># Exceptions and warnings:</span>
+    <span class="s2">"HDF5ExtError"</span><span class="p">,</span>
+    <span class="s2">"ClosedNodeError"</span><span class="p">,</span>
+    <span class="s2">"ClosedFileError"</span><span class="p">,</span>
+    <span class="s2">"FileModeError"</span><span class="p">,</span>
+    <span class="s2">"NaturalNameWarning"</span><span class="p">,</span>
+    <span class="s2">"NodeError"</span><span class="p">,</span>
+    <span class="s2">"NoSuchNodeError"</span><span class="p">,</span>
+    <span class="s2">"UndoRedoError"</span><span class="p">,</span>
+    <span class="s2">"UndoRedoWarning"</span><span class="p">,</span>
+    <span class="s2">"PerformanceWarning"</span><span class="p">,</span>
+    <span class="s2">"PickleNotAllowedError"</span><span class="p">,</span>
+    <span class="s2">"PickleSecurityWarning"</span><span class="p">,</span>
+    <span class="s2">"FlavorError"</span><span class="p">,</span>
+    <span class="s2">"FlavorWarning"</span><span class="p">,</span>
+    <span class="s2">"FiltersWarning"</span><span class="p">,</span>
+    <span class="s2">"DataTypeWarning"</span><span class="p">,</span>
+    <span class="s2">"ChunkError"</span><span class="p">,</span>
+    <span class="s2">"NotChunkedError"</span><span class="p">,</span>
+    <span class="s2">"NotChunkAlignedError"</span><span class="p">,</span>
+    <span class="s2">"NoSuchChunkError"</span><span class="p">,</span>
+    <span class="s2">"OldIndexWarning"</span><span class="p">,</span>
+    <span class="s2">"ExperimentalFeatureWarning"</span><span class="p">,</span>
+    <span class="c1"># Functions:</span>
+    <span class="s2">"is_hdf5_file"</span><span class="p">,</span>
+    <span class="s2">"is_pytables_file"</span><span class="p">,</span>
+    <span class="s2">"which_lib_version"</span><span class="p">,</span>
+    <span class="s2">"copy_file"</span><span class="p">,</span>
+    <span class="s2">"open_file"</span><span class="p">,</span>
+    <span class="s2">"print_versions"</span><span class="p">,</span>
+    <span class="s2">"test"</span><span class="p">,</span>
+    <span class="s2">"split_type"</span><span class="p">,</span>
+    <span class="s2">"restrict_flavors"</span><span class="p">,</span>
+    <span class="s2">"set_blosc_max_threads"</span><span class="p">,</span>
+    <span class="s2">"set_blosc2_max_threads"</span><span class="p">,</span>
+    <span class="s2">"silence_hdf5_messages"</span><span class="p">,</span>
+    <span class="c1"># Helper classes:</span>
+    <span class="s2">"IsDescription"</span><span class="p">,</span>
+    <span class="s2">"Description"</span><span class="p">,</span>
+    <span class="s2">"Filters"</span><span class="p">,</span>
+    <span class="s2">"Cols"</span><span class="p">,</span>
+    <span class="s2">"Column"</span><span class="p">,</span>
+    <span class="s2">"ChunkInfo"</span><span class="p">,</span>
+    <span class="c1"># Types:</span>
+    <span class="s2">"Enum"</span><span class="p">,</span>
+    <span class="c1"># Atom types:</span>
+    <span class="s2">"Atom"</span><span class="p">,</span>
+    <span class="s2">"StringAtom"</span><span class="p">,</span>
+    <span class="s2">"BoolAtom"</span><span class="p">,</span>
+    <span class="s2">"IntAtom"</span><span class="p">,</span>
+    <span class="s2">"UIntAtom"</span><span class="p">,</span>
+    <span class="s2">"Int8Atom"</span><span class="p">,</span>
+    <span class="s2">"UInt8Atom"</span><span class="p">,</span>
+    <span class="s2">"Int16Atom"</span><span class="p">,</span>
+    <span class="s2">"UInt16Atom"</span><span class="p">,</span>
+    <span class="s2">"Int32Atom"</span><span class="p">,</span>
+    <span class="s2">"UInt32Atom"</span><span class="p">,</span>
+    <span class="s2">"Int64Atom"</span><span class="p">,</span>
+    <span class="s2">"UInt64Atom"</span><span class="p">,</span>
+    <span class="s2">"FloatAtom"</span><span class="p">,</span>
+    <span class="s2">"Float32Atom"</span><span class="p">,</span>
+    <span class="s2">"Float64Atom"</span><span class="p">,</span>
+    <span class="s2">"ComplexAtom"</span><span class="p">,</span>
+    <span class="s2">"Complex32Atom"</span><span class="p">,</span>
+    <span class="s2">"Complex64Atom"</span><span class="p">,</span>
+    <span class="s2">"Complex128Atom"</span><span class="p">,</span>
+    <span class="s2">"TimeAtom"</span><span class="p">,</span>
+    <span class="s2">"Time32Atom"</span><span class="p">,</span>
+    <span class="s2">"Time64Atom"</span><span class="p">,</span>
+    <span class="s2">"EnumAtom"</span><span class="p">,</span>
+    <span class="s2">"PseudoAtom"</span><span class="p">,</span>
+    <span class="s2">"ObjectAtom"</span><span class="p">,</span>
+    <span class="s2">"VLStringAtom"</span><span class="p">,</span>
+    <span class="s2">"VLUnicodeAtom"</span><span class="p">,</span>
+    <span class="c1"># Column types:</span>
+    <span class="s2">"Col"</span><span class="p">,</span>
+    <span class="s2">"StringCol"</span><span class="p">,</span>
+    <span class="s2">"BoolCol"</span><span class="p">,</span>
+    <span class="s2">"IntCol"</span><span class="p">,</span>
+    <span class="s2">"UIntCol"</span><span class="p">,</span>
+    <span class="s2">"Int8Col"</span><span class="p">,</span>
+    <span class="s2">"UInt8Col"</span><span class="p">,</span>
+    <span class="s2">"Int16Col"</span><span class="p">,</span>
+    <span class="s2">"UInt16Col"</span><span class="p">,</span>
+    <span class="s2">"Int32Col"</span><span class="p">,</span>
+    <span class="s2">"UInt32Col"</span><span class="p">,</span>
+    <span class="s2">"Int64Col"</span><span class="p">,</span>
+    <span class="s2">"UInt64Col"</span><span class="p">,</span>
+    <span class="s2">"FloatCol"</span><span class="p">,</span>
+    <span class="s2">"Float32Col"</span><span class="p">,</span>
+    <span class="s2">"Float64Col"</span><span class="p">,</span>
+    <span class="s2">"ComplexCol"</span><span class="p">,</span>
+    <span class="s2">"Complex32Col"</span><span class="p">,</span>
+    <span class="s2">"Complex64Col"</span><span class="p">,</span>
+    <span class="s2">"Complex128Col"</span><span class="p">,</span>
+    <span class="s2">"TimeCol"</span><span class="p">,</span>
+    <span class="s2">"Time32Col"</span><span class="p">,</span>
+    <span class="s2">"Time64Col"</span><span class="p">,</span>
+    <span class="s2">"EnumCol"</span><span class="p">,</span>
+    <span class="c1"># Node classes:</span>
+    <span class="s2">"Node"</span><span class="p">,</span>
+    <span class="s2">"Group"</span><span class="p">,</span>
+    <span class="s2">"Leaf"</span><span class="p">,</span>
+    <span class="s2">"Table"</span><span class="p">,</span>
+    <span class="s2">"Array"</span><span class="p">,</span>
+    <span class="s2">"CArray"</span><span class="p">,</span>
+    <span class="s2">"EArray"</span><span class="p">,</span>
+    <span class="s2">"VLArray"</span><span class="p">,</span>
+    <span class="s2">"UnImplemented"</span><span class="p">,</span>
+    <span class="s2">"Unknown"</span><span class="p">,</span>
+    <span class="c1"># The File class:</span>
+    <span class="s2">"File"</span><span class="p">,</span>
+    <span class="c1"># Expr class</span>
+    <span class="s2">"Expr"</span><span class="p">,</span>
+    <span class="c1"># provisional</span>
+    <span class="s2">"DateTime64Atom"</span><span class="p">,</span>
+    <span class="s2">"blosc_compcode_to_compname"</span><span class="p">,</span>
+    <span class="s2">"blosc2_compcode_to_compname"</span><span class="p">,</span>
+    <span class="s2">"blosc_get_complib_info"</span><span class="p">,</span>
+    <span class="s2">"blosc2_get_complib_info"</span><span class="p">,</span>
+    <span class="s2">"blosc_compressor_list"</span><span class="p">,</span>
+    <span class="s2">"blosc2_compressor_list"</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="k">if</span> <span class="s2">"Float16Atom"</span> <span class="ow">in</span> <span class="nb">locals</span><span class="p">():</span>
+    <span class="c1"># float16 is new in numpy 1.6.0</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="s2">"Float16Atom"</span><span class="p">,</span> <span class="s2">"Float16Col"</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="s2">"Float96Atom"</span> <span class="ow">in</span> <span class="nb">locals</span><span class="p">():</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="s2">"Float96Atom"</span><span class="p">,</span> <span class="s2">"Float96Col"</span><span class="p">))</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="s2">"Complex192Atom"</span><span class="p">,</span> <span class="s2">"Complex192Col"</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="s2">"Float128Atom"</span> <span class="ow">in</span> <span class="nb">locals</span><span class="p">():</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="s2">"Float128Atom"</span><span class="p">,</span> <span class="s2">"Float128Col"</span><span class="p">))</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="s2">"Complex256Atom"</span><span class="p">,</span> <span class="s2">"Complex256Col"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_pytables_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"the 'get_pytables_version()' function is deprecated and could be "</span>
+        <span class="s2">"removed in future versions. Please use 'tables.__version__'"</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">__version__</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_hdf5_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"the 'get_hdf5_version()' function is deprecated and could be "</span>
+        <span class="s2">"removed in future versions. Please use 'tables.hdf5_version'"</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">hdf5_version</span>
+
+
+<div class="viewcode-block" id="test">
+<a class="viewcode-back" href="../usersguide/libref/top_level.html#tables.test">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">heavy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">failfast</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run all the tests in the test suite.</span>
+
+<span class="sd">    If *verbose* is set, the test suite will emit messages with full</span>
+<span class="sd">    verbosity (not recommended unless you are looking into a certain</span>
+<span class="sd">    problem).</span>
+
+<span class="sd">    If *heavy* is set, the test suite will be run in *heavy* mode (you</span>
+<span class="sd">    should be careful with this because it can take a lot of time and</span>
+<span class="sd">    resources from your computer).</span>
+
+<span class="sd">    Return 0 (os.EX_OK) if all tests pass, 1 in case of failure</span>
+
+<span class="sd">    """</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.tests</span><span class="w"> </span><span class="kn">import</span> <span class="n">test</span> <span class="k">as</span> <span class="n">runtests</span>
+
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="s2">"the 'test()' function is deprecated and could be removed in future "</span>
+        <span class="s2">"versions. "</span>
+        <span class="s2">"Please refer to the Users Manual for information about how to run "</span>
+        <span class="s2">"unit tests for PyTables."</span><span class="p">,</span>
+        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">runtests</span><span class="p">(</span><span class="n">verbose</span><span class="o">=</span><span class="n">verbose</span><span class="p">,</span> <span class="n">heavy</span><span class="o">=</span><span class="n">heavy</span><span class="p">,</span> <span class="n">failfast</span><span class="o">=</span><span class="n">failfast</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

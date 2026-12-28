@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Threading &mdash; PyTables 3.11.1 documentation</title>
+  <title>Threading &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -80,7 +80,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
@@ -127,38 +127,40 @@ redesigned (see the <em>Backward incompatible changes</em> section in
 <a class="reference internal" href="../release-notes/RELEASE_NOTES_v3.1.x.html"><span class="doc">Changes from 3.1.0 to 3.1.1</span></a>) to be more simple and
 transparent and to allow the use of PyTables in multi-thread programs.</p>
 <p>Citing the <a class="reference internal" href="../release-notes/RELEASE_NOTES_v3.1.x.html"><span class="doc">Changes from 3.1.0 to 3.1.1</span></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">It</span> <span class="ow">is</span> <span class="n">important</span> <span class="n">to</span> <span class="n">stress</span> <span class="n">that</span> <span class="n">the</span> <span class="n">new</span> <span class="n">implementation</span> <span class="n">still</span> <span class="n">has</span> <span class="n">an</span>
-<span class="n">internal</span> <span class="n">registry</span> <span class="p">(</span><span class="n">implementation</span> <span class="n">detail</span><span class="p">)</span> <span class="ow">and</span> <span class="n">it</span> <span class="ow">is</span> <span class="n">still</span>
-<span class="o">**</span><span class="ow">not</span> <span class="n">thread</span> <span class="n">safe</span><span class="o">**.</span>
-<span class="n">Just</span> <span class="n">now</span> <span class="n">a</span> <span class="n">smart</span> <span class="n">enough</span> <span class="n">developer</span> <span class="n">should</span> <span class="n">be</span> <span class="n">able</span> <span class="n">to</span> <span class="n">use</span> <span class="n">PyTables</span> <span class="ow">in</span> <span class="n">a</span>
-<span class="n">muti</span><span class="o">-</span><span class="n">thread</span> <span class="n">program</span> <span class="n">without</span> <span class="n">too</span> <span class="n">much</span> <span class="n">headaches</span><span class="o">.</span>
-</pre></div>
-</div>
+<blockquote>
+<div><p>It is important to stress that the new implementation still has an
+internal registry (implementation detail) and it is still
+<strong>not thread safe</strong>.
+Just now a smart enough developer should be able to use PyTables in a
+multi-thread program without too much headaches.</p>
+</div></blockquote>
 </section>
 <section id="a-common-schema-for-concurrency">
 <h2>A common schema for concurrency<a class="headerlink" href="#a-common-schema-for-concurrency" title="Link to this heading"></a></h2>
 <p>Although it is probably not the most efficient or elegant solution to solve
-a certain class of problems, many users seems to like the possibility to
+a certain class of problems, many users seem to like the possibility to
 load a portion of data and process it inside a <em>thread function</em> using
 multiple threads to process the entire dataset.</p>
-<p>Each thread is responsible of:</p>
+<p>Each thread is responsible for:</p>
 <ul class="simple">
 <li><p>opening the (same) HDF5 file for reading,</p></li>
-<li><p>load data from it and</p></li>
-<li><p>close the HDF5 file itself</p></li>
+<li><p>loading data from it, and</p></li>
+<li><p>closing the HDF5 file itself.</p></li>
 </ul>
-<p>Each file handle is of exclusive use of the thread that opened it and
+<p>Each file handle is for the exclusive use of the thread that opened it and
 file handles are never shared across threads.</p>
-<p>In order to do it in a safe way with PyTables some care should be used
-during the phase of opening and closing HDF5 files in order ensure the
+<p>In order to do it in a safe way with PyTables, some care should be used
+during the phase of opening and closing HDF5 files in order to ensure the
 correct behaviour of the internal machinery used to manage HDF5 file handles.</p>
 </section>
 <section id="very-simple-solution">
 <h2>Very simple solution<a class="headerlink" href="#very-simple-solution" title="Link to this heading"></a></h2>
 <p>A very simple solution for this kind of scenario is to use a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">threading.Lock</span></code> around part of the code that are considered critical
+<code class="xref py py-class docutils literal notranslate"><span class="pre">threading.Lock</span></code> around parts of the code that are considered critical,
 e.g. the <a class="reference internal" href="../usersguide/libref/top_level.html#tables.open_file" title="tables.open_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">open_file()</span></code></a> function and the <a class="reference internal" href="../usersguide/libref/file_class.html#tables.File.close" title="tables.File.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">File.close()</span></code></a> method:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
 
 <span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
@@ -171,15 +173,16 @@ e.g. the <a class="reference internal" href="../usersguide/libref/top_level.html
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">synchronized_open_file()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">synchronized_close_file()</span></code> can
+<p>The <code class="docutils literal notranslate"><span class="pre">synchronized_open_file</span></code> and <code class="docutils literal notranslate"><span class="pre">synchronized_close_file</span></code> helpers can
 be used in the <em>thread function</em> to open and close the HDF5 file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">inqueue</span><span class="p">,</span> <span class="n">outqueue</span><span class="p">):</span>
+    <span class="n">h5file</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">yslice</span> <span class="o">=</span> <span class="n">inqueue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
-        <span class="n">h5file</span> <span class="o">=</span> <span class="n">synchronized_open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;r&#39;</span><span class="p">)</span>
+        <span class="n">h5file</span> <span class="o">=</span> <span class="n">synchronized_open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"r"</span><span class="p">)</span>
         <span class="n">h5array</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">h5array</span><span class="p">[</span><span class="n">yslice</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
         <span class="n">psum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -188,43 +191,46 @@ be used in the <em>thread function</em> to open and close the HDF5 file:</p>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">outqueue</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">psum</span><span class="p">)</span>
     <span class="k">finally</span><span class="p">:</span>
-        <span class="n">synchronized_close_file</span><span class="p">(</span><span class="n">h5file</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">h5file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">synchronized_close_file</span><span class="p">(</span><span class="n">h5file</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Finally the main function of the program:</p>
 <ul class="simple">
 <li><p>instantiates the input and output <code class="xref py py-class docutils literal notranslate"><span class="pre">queue.Queue</span></code>,</p></li>
 <li><p>starts all threads,</p></li>
-<li><p>sends the processing requests on the input <code class="xref py py-class docutils literal notranslate"><span class="pre">queue.Queue</span></code></p></li>
-<li><p>collects results reading from the output <code class="xref py py-class docutils literal notranslate"><span class="pre">queue.Queue</span></code></p></li>
-<li><p>performs finalization actions (<code class="xref py py-meth docutils literal notranslate"><span class="pre">threading.Thread.join()</span></code>)</p></li>
+<li><p>sends the processing requests on the input <code class="xref py py-class docutils literal notranslate"><span class="pre">queue.Queue</span></code>,</p></li>
+<li><p>collects results reading from the output <code class="xref py py-class docutils literal notranslate"><span class="pre">queue.Queue</span></code>,</p></li>
+<li><p>performs finalization actions (<code class="xref py py-meth docutils literal notranslate"><span class="pre">threading.Thread.join()</span></code>).</p></li>
 </ul>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
 
 <span class="n">SIZE</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="n">NTHREADS</span> <span class="o">=</span> <span class="mi">5</span>
-<span class="n">FILENAME</span> <span class="o">=</span> <span class="s1">&#39;simple_threading.h5&#39;</span>
-<span class="n">H5PATH</span> <span class="o">=</span> <span class="s1">&#39;/array&#39;</span>
+<span class="n">FILENAME</span> <span class="o">=</span> <span class="s2">"simple_threading.h5"</span>
+<span class="n">H5PATH</span> <span class="o">=</span> <span class="s2">"/array"</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">create_test_file</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">SIZE</span><span class="p">,</span> <span class="n">SIZE</span><span class="p">)</span>
 
-    <span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
-        <span class="n">h5file</span><span class="o">.</span><span class="n">create_array</span><span class="p">(</span><span class="s1">&#39;/&#39;</span><span class="p">,</span> <span class="s1">&#39;array&#39;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Test Array&quot;</span><span class="p">,</span> <span class="n">obj</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
+        <span class="n">h5file</span><span class="o">.</span><span class="n">create_array</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"array"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Test Array"</span><span class="p">,</span> <span class="n">obj</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">chunk_generator</span><span class="p">(</span><span class="n">data_size</span><span class="p">,</span> <span class="n">nchunks</span><span class="p">):</span>
-    <span class="n">chunk_size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">data_size</span> <span class="o">/</span> <span class="n">nchunks</span><span class="p">))</span>
+    <span class="n">chunk_size</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">data_size</span> <span class="o">/</span> <span class="n">nchunks</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">data_size</span><span class="p">,</span> <span class="n">chunk_size</span><span class="p">):</span>
         <span class="k">yield</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">start</span> <span class="o">+</span> <span class="n">chunk_size</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
     <span class="c1"># generate the test data</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">FILENAME</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">Path</span><span class="p">(</span><span class="n">FILENAME</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">create_test_file</span><span class="p">(</span><span class="n">FILENAME</span><span class="p">)</span>
 
     <span class="n">threads</span> <span class="o">=</span> <span class="p">[]</span>
@@ -232,9 +238,10 @@ be used in the <em>thread function</em> to open and close the HDF5 file:</p>
     <span class="n">outqueue</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
 
     <span class="c1"># start all threads</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">NTHREADS</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">NTHREADS</span><span class="p">):</span>
         <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
-            <span class="n">target</span><span class="o">=</span><span class="n">run</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">FILENAME</span><span class="p">,</span> <span class="n">H5PATH</span><span class="p">,</span> <span class="n">inqueue</span><span class="p">,</span> <span class="n">outqueue</span><span class="p">))</span>
+            <span class="n">target</span><span class="o">=</span><span class="n">run</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">FILENAME</span><span class="p">,</span> <span class="n">H5PATH</span><span class="p">,</span> <span class="n">inqueue</span><span class="p">,</span> <span class="n">outqueue</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
         <span class="n">threads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">thread</span><span class="p">)</span>
 
@@ -244,14 +251,13 @@ be used in the <em>thread function</em> to open and close the HDF5 file:</p>
 
     <span class="c1"># collect results</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">mean_</span> <span class="o">=</span> <span class="mf">0.</span>
+        <span class="n">mean_</span> <span class="o">=</span> <span class="mi">0</span>
 
-        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">threads</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">threads</span><span class="p">)):</span>
             <span class="n">out</span> <span class="o">=</span> <span class="n">outqueue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="n">out</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">mean_</span> <span class="o">+=</span> <span class="n">out</span>
+            <span class="n">mean_</span> <span class="o">+=</span> <span class="n">out</span>
 
         <span class="n">mean_</span> <span class="o">/=</span> <span class="n">SIZE</span> <span class="o">*</span> <span class="n">SIZE</span>
 
@@ -260,26 +266,26 @@ be used in the <em>thread function</em> to open and close the HDF5 file:</p>
             <span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 
     <span class="c1"># print results</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;Mean: </span><span class="si">{}</span><span class="s1">&#39;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">mean_</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean: </span><span class="si">{</span><span class="n">mean_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
     <span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>The program in the example computes the mean value of a potentially huge
-dataset splinting the computation across <code class="xref py py-data docutils literal notranslate"><span class="pre">NTHREADS</span></code> (5 in this case)
+dataset splitting the computation across <code class="docutils literal notranslate"><span class="pre">NTHREADS</span></code> (5 in this case)
 threads.</p>
-<p>The complete and working code of this example (Python 3 is required) can be
-found in the <code class="file docutils literal notranslate"><span class="pre">examples</span></code> directory:
+<p>The complete and working code of this example can be found in the
+<code class="file docutils literal notranslate"><span class="pre">examples</span></code> directory:
 <a class="reference download internal" download="" href="../_downloads/337dcbbbed7b8a832f3496c5e8b1d206/simple_threading.py"><code class="xref download docutils literal notranslate"><span class="pre">simple_threading.py</span></code></a>.</p>
 <p>The approach presented in this section is very simple and readable but has
-the <strong>drawback</strong> that the user code have to be modified to replace
-<a class="reference internal" href="../usersguide/libref/top_level.html#tables.open_file" title="tables.open_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">open_file()</span></code></a> and <a class="reference internal" href="../usersguide/libref/file_class.html#tables.File.close" title="tables.File.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">File.close()</span></code></a> calls with their safe version
-(<code class="xref py py-func docutils literal notranslate"><span class="pre">synchronized_open_file()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">synchronized_close_file()</span></code>).</p>
+the <strong>drawback</strong> that the user code has to be modified to replace
+<a class="reference internal" href="../usersguide/libref/top_level.html#tables.open_file" title="tables.open_file"><code class="xref py py-func docutils literal notranslate"><span class="pre">open_file()</span></code></a> and <a class="reference internal" href="../usersguide/libref/file_class.html#tables.File.close" title="tables.File.close"><code class="xref py py-meth docutils literal notranslate"><span class="pre">File.close()</span></code></a> calls with their safe versions
+(<code class="docutils literal notranslate"><span class="pre">synchronized_open_file</span></code> and <code class="docutils literal notranslate"><span class="pre">synchronized_close_file</span></code>).</p>
 <p>Also, the solution shown in the example does not cover the entire PyTables
-API (e.g. although not recommended HDF5 files can be opened using the
+API (e.g. although not recommended, HDF5 files can be opened using the
 <a class="reference internal" href="../usersguide/libref/file_class.html#tables.File" title="tables.File"><code class="xref py py-class docutils literal notranslate"><span class="pre">File</span></code></a> constructor) and makes it impossible to use <em>pythonic</em>
-constructs like the <em>with</em> statement:</p>
+constructs like the <code class="docutils literal notranslate"><span class="pre">with</span></code> statement:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
     <span class="n">do_something</span><span class="p">(</span><span class="n">h5file</span><span class="p">)</span>
 </pre></div>
@@ -289,19 +295,34 @@ constructs like the <em>with</em> statement:</p>
 <h2>Monkey-patching PyTables<a class="headerlink" href="#monkey-patching-pytables" title="Link to this heading"></a></h2>
 <p>An alternative implementation with respect to the <a class="reference internal" href="#very-simple-solution">Very simple solution</a>
 presented in the previous section consists in monkey-patching the PyTables
-package to replace some of its components with a more thread-safe version of
-themselves:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+package (before opening any HDF5 files) to replace some of its components with
+thread-safe versions of themselves:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">tables.file</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_tables_file</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">ThreadsafeFileRegistry</span><span class="p">(</span><span class="n">_tables_file</span><span class="o">.</span><span class="n">_FileRegistry</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ThreadsafeFileRegistry</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_FileRegistry</span><span class="p">):</span>
     <span class="n">lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">()</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">filenames</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">filenames</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">handlers</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_handlers</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_handlers</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__len__</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__contains__</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">handler</span><span class="p">):</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
@@ -311,14 +332,18 @@ themselves:</p>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
             <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_handlers_by_name</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+        <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name_mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="p">()))</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">close_all</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">close_all</span><span class="p">(</span><span class="n">handler</span><span class="p">)</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">close_all</span><span class="p">()</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">ThreadsafeFile</span><span class="p">(</span><span class="n">_tables_file</span><span class="o">.</span><span class="n">File</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kargs</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ThreadsafeFile</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">File</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="k">with</span> <span class="n">ThreadsafeFileRegistry</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
-            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kargs</span><span class="p">)</span>
+            <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="k">with</span> <span class="n">ThreadsafeFileRegistry</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
@@ -327,28 +352,30 @@ themselves:</p>
 <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">synchronized_open_file</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="k">with</span> <span class="n">ThreadsafeFileRegistry</span><span class="o">.</span><span class="n">lock</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">_tables_file</span><span class="o">.</span><span class="n">_original_open_file</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_original_open_file</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
 <span class="c1"># monkey patch the tables package</span>
-<span class="n">_tables_file</span><span class="o">.</span><span class="n">_original_open_file</span> <span class="o">=</span> <span class="n">_tables_file</span><span class="o">.</span><span class="n">open_file</span>
-<span class="n">_tables_file</span><span class="o">.</span><span class="n">open_file</span> <span class="o">=</span> <span class="n">synchronized_open_file</span>
+<span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_original_open_file</span> <span class="o">=</span> <span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">open_file</span>
+<span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">open_file</span> <span class="o">=</span> <span class="n">synchronized_open_file</span>
 <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span> <span class="o">=</span> <span class="n">synchronized_open_file</span>
 
-<span class="n">_tables_file</span><span class="o">.</span><span class="n">_original_File</span> <span class="o">=</span> <span class="n">_tables_file</span><span class="o">.</span><span class="n">File</span>
-<span class="n">_tables_file</span><span class="o">.</span><span class="n">File</span> <span class="o">=</span> <span class="n">ThreadsafeFile</span>
+<span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_original_File</span> <span class="o">=</span> <span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">File</span>
+<span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">File</span> <span class="o">=</span> <span class="n">ThreadsafeFile</span>
 <span class="n">tb</span><span class="o">.</span><span class="n">File</span> <span class="o">=</span> <span class="n">ThreadsafeFile</span>
 
-<span class="n">_tables_file</span><span class="o">.</span><span class="n">_open_files</span> <span class="o">=</span> <span class="n">ThreadsafeFileRegistry</span><span class="p">()</span>
+<span class="n">atexit</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_open_files</span><span class="o">.</span><span class="n">close_all</span><span class="p">)</span>
+<span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_open_files</span> <span class="o">=</span> <span class="n">ThreadsafeFileRegistry</span><span class="p">()</span>
+<span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_open_files</span><span class="o">.</span><span class="n">close_all</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>At this point PyTables can be used transparently in the example program presented
 in the previous section.
-In particular the standard PyTables API (including <em>with</em> statements) can be
+In particular the standard PyTables API (including <code class="docutils literal notranslate"><span class="pre">with</span></code> statements) can be
 used in the <em>thread function</em>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">inqueue</span><span class="p">,</span> <span class="n">outqueue</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">yslice</span> <span class="o">=</span> <span class="n">inqueue</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
-        <span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
             <span class="n">h5array</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">get_node</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
             <span class="n">data</span> <span class="o">=</span> <span class="n">h5array</span><span class="p">[</span><span class="n">yslice</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
         <span class="n">psum</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -360,8 +387,7 @@ used in the <em>thread function</em>:</p>
 </div>
 <p>The complete code of this version of the example can be found in the
 <code class="file docutils literal notranslate"><span class="pre">examples</span></code> folder:
-<a class="reference download internal" download="" href="../_downloads/8bbbc8a4ed98661eb17d6cba686446f8/threading_monkeypatch.py"><code class="xref download docutils literal notranslate"><span class="pre">simple_threading.py</span></code></a>.
-Python 3 is required.</p>
+<a class="reference download internal" download="" href="../_downloads/8bbbc8a4ed98661eb17d6cba686446f8/threading_monkeypatch.py"><code class="xref download docutils literal notranslate"><span class="pre">threading_monkeypatch.py</span></code></a>.</p>
 </section>
 </section>
 
@@ -376,7 +402,7 @@ Python 3 is required.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

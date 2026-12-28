@@ -1,0 +1,691 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tables.utils &mdash; PyTables 3.12.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+ 
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-111342564-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-111342564-1');
+</script>
+
+
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/logo-pytables-small.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../usersguide/index.html">User’s Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../development.html">Development</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dev_team.html">Development Team</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">PyTables</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
+      <li class="breadcrumb-item active">tables.utils</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for tables.utils</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Utility functions."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">locale</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">perf_counter</span> <span class="k">as</span> <span class="n">clock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">TextIO</span><span class="p">,</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.flavor</span><span class="w"> </span><span class="kn">import</span> <span class="n">array_of_flavor</span><span class="p">,</span> <span class="n">convert_datetime</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.atom</span><span class="w"> </span><span class="kn">import</span> <span class="n">Atom</span>
+
+<span class="c1"># The map between byteorders in NumPy and PyTables</span>
+<span class="n">byteorders</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"&gt;"</span><span class="p">:</span> <span class="s2">"big"</span><span class="p">,</span>
+    <span class="s2">"&lt;"</span><span class="p">:</span> <span class="s2">"little"</span><span class="p">,</span>
+    <span class="s2">"="</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">byteorder</span><span class="p">,</span>
+    <span class="s2">"|"</span><span class="p">:</span> <span class="s2">"irrelevant"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="c1"># The type used for size values: indexes, coordinates, dimension</span>
+<span class="c1"># lengths, row numbers, shapes, chunk shapes, byte counts...</span>
+<span class="n">SizeType</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span>
+
+<span class="n">copy_if_needed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span>
+
+<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="s2">"2.0.0"</span><span class="p">:</span>
+    <span class="n">copy_if_needed</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&lt;</span> <span class="s2">"1.28.0"</span><span class="p">:</span>
+    <span class="n">copy_if_needed</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="c1"># 2.0.0 dev versions, handle cases where copy may or may not exist</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">__array__</span><span class="p">(</span><span class="n">copy</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># type: ignore[call-overload]</span>
+        <span class="n">copy_if_needed</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+        <span class="n">copy_if_needed</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">correct_byteorder</span><span class="p">(</span><span class="n">ptype</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">byteorder</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fix the byteorder depending on the PyTables types."""</span>
+    <span class="k">if</span> <span class="n">ptype</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"string"</span><span class="p">,</span> <span class="s2">"bool"</span><span class="p">,</span> <span class="s2">"int8"</span><span class="p">,</span> <span class="s2">"uint8"</span><span class="p">,</span> <span class="s2">"object"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="s2">"irrelevant"</span>
+    <span class="k">return</span> <span class="n">byteorder</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_idx</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check if an object can work as an index or not."""</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">index</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="s2">"__index__"</span><span class="p">):</span>
+        <span class="c1"># Exclude the array([idx]) as working as an index.  Fixes #303.</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">index</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">():</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">index</span><span class="o">.</span><span class="fm">__index__</span><span class="p">()</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="s2">"using a boolean instead of an integer will result in an "</span>
+                    <span class="s2">"error in the future"</span><span class="p">,</span>
+                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">),</span>
+            <span class="c1"># For Python 2.4 one should test 0-dim and 1-dim,</span>
+            <span class="c1"># 1-elem arrays as well</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">())</span>
+            <span class="ow">and</span> <span class="n">index</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"i"</span><span class="p">,</span>
+        <span class="p">]</span>
+    <span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">idx2long</span><span class="p">(</span><span class="n">index</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert a possible index into a long int."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="s2">"item"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">index</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"not an integer type."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+
+
+<span class="c1"># This is used in VLArray and EArray to produce NumPy object compliant</span>
+<span class="c1"># with atom from a generic python type.  If copy is stated as True, it</span>
+<span class="c1"># is assured that it will return a copy of the object and never the same</span>
+<span class="c1"># object or a new one sharing the same memory.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_to_np_atom</span><span class="p">(</span>
+    <span class="n">arr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">atom</span><span class="p">:</span> <span class="n">Atom</span><span class="p">,</span> <span class="n">copy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">copy_if_needed</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert a generic object into a NumPy object compliant with atom."""</span>
+    <span class="c1"># First, convert the object into a NumPy array</span>
+    <span class="n">nparr</span> <span class="o">=</span> <span class="n">array_of_flavor</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="s2">"numpy"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">atom</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"datetime"</span><span class="p">:</span>
+        <span class="n">nparr</span> <span class="o">=</span> <span class="n">convert_datetime</span><span class="p">(</span><span class="n">nparr</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">base</span><span class="p">)</span>
+    <span class="c1"># Copy of data if necessary for getting a contiguous buffer, or if</span>
+    <span class="c1"># dtype is not the correct one.</span>
+    <span class="k">if</span> <span class="n">atom</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">():</span>
+        <span class="c1"># Scalar atom case</span>
+        <span class="n">nparr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">nparr</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">atom</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="n">copy</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Multidimensional atom case.  Addresses #133.</span>
+        <span class="c1"># We need to use this strange way to obtain a dtype compliant</span>
+        <span class="c1"># array because NumPy doesn't honor the shape of the dtype when</span>
+        <span class="c1"># it is multidimensional.  See:</span>
+        <span class="c1"># http://scipy.org/scipy/numpy/ticket/926</span>
+        <span class="c1"># for details.</span>
+        <span class="c1"># All of this is done just to taking advantage of the NumPy</span>
+        <span class="c1"># broadcasting rules.</span>
+        <span class="n">newshape</span> <span class="o">=</span> <span class="n">nparr</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">shape</span><span class="p">)]</span>
+        <span class="n">nparr2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">newshape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="p">[(</span><span class="s2">""</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">dtype</span><span class="p">)])</span>
+        <span class="n">nparr2</span><span class="p">[</span><span class="s2">"f0"</span><span class="p">][:]</span> <span class="o">=</span> <span class="n">nparr</span>
+        <span class="c1"># Return a view (i.e. get rid of the record type)</span>
+        <span class="n">nparr</span> <span class="o">=</span> <span class="n">nparr2</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">nparr</span>
+
+
+<span class="c1"># The next is used in Array, EArray and VLArray, and it is a bit more</span>
+<span class="c1"># high level than convert_to_np_atom</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_to_np_atom2</span><span class="p">(</span><span class="n">obj</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">atom</span><span class="p">:</span> <span class="n">Atom</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert a generic object into a NumPy object compliant with atom."""</span>
+    <span class="c1"># Check whether the object needs to be copied to make the operation</span>
+    <span class="c1"># safe to in-place conversion.</span>
+    <span class="n">copy</span> <span class="o">=</span> <span class="kc">True</span> <span class="k">if</span> <span class="n">atom</span><span class="o">.</span><span class="n">type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"time64"</span><span class="p">]</span> <span class="k">else</span> <span class="n">copy_if_needed</span>
+    <span class="n">nparr</span> <span class="o">=</span> <span class="n">convert_to_np_atom</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">atom</span><span class="p">,</span> <span class="n">copy</span><span class="p">)</span>
+    <span class="c1"># Finally, check the byteorder and change it if needed</span>
+    <span class="n">byteorder</span> <span class="o">=</span> <span class="n">byteorders</span><span class="p">[</span><span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">byteorder</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"little"</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">byteorder</span> <span class="o">!=</span> <span class="n">sys</span><span class="o">.</span><span class="n">byteorder</span><span class="p">:</span>
+        <span class="c1"># The byteorder needs to be fixed (a copy is made</span>
+        <span class="c1"># so that the original array is not modified)</span>
+        <span class="n">nparr</span> <span class="o">=</span> <span class="n">nparr</span><span class="o">.</span><span class="n">byteswap</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">nparr</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_file_access</span><span class="p">(</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"r"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"r+"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"r"</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Check for file access in the specified `mode`.</span>
+
+<span class="sd">    `mode` is one of the modes supported by `File` objects.  If the file</span>
+<span class="sd">    indicated by `filename` can be accessed using that `mode`, the</span>
+<span class="sd">    function ends successfully.  Else, an ``IOError`` is raised</span>
+<span class="sd">    explaining the reason of the failure.</span>
+
+<span class="sd">    All this paraphernalia is used to avoid the lengthy and scaring HDF5</span>
+<span class="sd">    messages produced when there are problems opening a file.  No</span>
+<span class="sd">    changes are ever made to the file system.</span>
+
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+
+    <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"r"</span><span class="p">:</span>
+        <span class="c1"># The file should be readable.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">F_OK</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">`` does not exist"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">IsADirectoryError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">`` is not a regular file"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">R_OK</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">PermissionError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"file ``</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">`` exists but it can not be read"</span>
+            <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"w"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">F_OK</span><span class="p">):</span>
+            <span class="c1"># Since the file is not removed but replaced,</span>
+            <span class="c1"># it must already be accessible to read and write operations.</span>
+            <span class="n">check_file_access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"r+"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># A new file is going to be created,</span>
+            <span class="c1"># so the directory should be writable.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">F_OK</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">`` does not exist"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">NotADirectoryError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">`` is not a directory"</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">W_OK</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">PermissionError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"directory ``</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="s2">`` exists but it can not be "</span>
+                    <span class="sa">f</span><span class="s2">"written"</span>
+                <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"a"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">F_OK</span><span class="p">):</span>
+            <span class="n">check_file_access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"r+"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">check_file_access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"r+"</span><span class="p">:</span>
+        <span class="n">check_file_access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">access</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">W_OK</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">PermissionError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"file ``</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">`` exists but it can not be written"</span>
+            <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"invalid mode: </span><span class="si">{</span><span class="n">mode</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">lazyattr</span><span class="p">(</span><span class="n">fget</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">property</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Create a *lazy attribute* from the result of `fget`.</span>
+
+<span class="sd">    This function is intended to be used as a *method decorator*.  It</span>
+<span class="sd">    returns a *property* which caches the result of calling the `fget`</span>
+<span class="sd">    instance method.  The docstring of `fget` is used for the property</span>
+<span class="sd">    itself.  For instance:</span>
+
+<span class="sd">    &gt;&gt;&gt; class MyClass(object):</span>
+<span class="sd">    ...     @lazyattr</span>
+<span class="sd">    ...     def attribute(self):</span>
+<span class="sd">    ...         "Attribute description."</span>
+<span class="sd">    ...         print("creating value")</span>
+<span class="sd">    ...         return 10</span>
+<span class="sd">    &gt;&gt;&gt; type(MyClass.attribute)</span>
+<span class="sd">    &lt;class 'property'&gt;</span>
+<span class="sd">    &gt;&gt;&gt; MyClass.attribute.__doc__</span>
+<span class="sd">    'Attribute description.'</span>
+<span class="sd">    &gt;&gt;&gt; obj = MyClass()</span>
+<span class="sd">    &gt;&gt;&gt; obj.__dict__</span>
+<span class="sd">    {}</span>
+<span class="sd">    &gt;&gt;&gt; obj.attribute</span>
+<span class="sd">    creating value</span>
+<span class="sd">    10</span>
+<span class="sd">    &gt;&gt;&gt; obj.__dict__</span>
+<span class="sd">    {'attribute': 10}</span>
+<span class="sd">    &gt;&gt;&gt; obj.attribute</span>
+<span class="sd">    10</span>
+<span class="sd">    &gt;&gt;&gt; del obj.attribute</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">      ...</span>
+<span class="sd">    AttributeError: ...</span>
+
+<span class="sd">    .. warning::</span>
+
+<span class="sd">        Please note that this decorator *changes the type of the</span>
+<span class="sd">        decorated object* from an instance method into a property.</span>
+
+<span class="sd">    """</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">fget</span><span class="o">.</span><span class="vm">__name__</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">newfget</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">mydict</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">mydict</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">mydict</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">mydict</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span> <span class="o">=</span> <span class="n">fget</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span>
+
+    <span class="k">return</span> <span class="nb">property</span><span class="p">(</span><span class="n">newfget</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fget</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_stats</span><span class="p">(</span><span class="n">explain</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tref</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Show the used memory (only works for Linux 2.6.x)."""</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/proc/self/status"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmSize:"</span><span class="p">):</span>
+            <span class="n">vmsize</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmRSS:"</span><span class="p">):</span>
+            <span class="n">vmrss</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmData:"</span><span class="p">):</span>
+            <span class="n">vmdata</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmStk:"</span><span class="p">):</span>
+            <span class="n">vmstk</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmExe:"</span><span class="p">):</span>
+            <span class="n">vmexe</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">elif</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"VmLib:"</span><span class="p">):</span>
+            <span class="n">vmlib</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Memory usage: ******* </span><span class="si">{</span><span class="n">explain</span><span class="si">}</span><span class="s2"> *******"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"VmSize: </span><span class="si">{</span><span class="n">vmsize</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB</span><span class="se">\t</span><span class="s2">VmRSS: </span><span class="si">{</span><span class="n">vmrss</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"VmData: </span><span class="si">{</span><span class="n">vmdata</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB</span><span class="se">\t</span><span class="s2">VmStk: </span><span class="si">{</span><span class="n">vmstk</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"VmExe:  </span><span class="si">{</span><span class="n">vmexe</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB</span><span class="se">\t</span><span class="s2">VmLib: </span><span class="si">{</span><span class="n">vmlib</span><span class="si">:</span><span class="s2">&gt;7</span><span class="si">}</span><span class="s2"> kB"</span><span class="p">)</span>
+    <span class="n">tnow</span> <span class="o">=</span> <span class="n">clock</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WallClock time: </span><span class="si">{</span><span class="n">tnow</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">tref</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tnow</span>
+
+
+<span class="c1"># truncate data before calling __setitem__, to improve compression ratio</span>
+<span class="c1"># this function is taken verbatim from netcdf4-python</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">quantize</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">least_significant_digit</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Quantize data to improve compression.</span>
+
+<span class="sd">    Data is quantized using around(scale*data)/scale, where scale is</span>
+<span class="sd">    2**bits, and bits is determined from the least_significant_digit.</span>
+
+<span class="sd">    For example, if least_significant_digit=1, bits will be 4.</span>
+
+<span class="sd">    """</span>
+    <span class="n">exp</span> <span class="o">=</span> <span class="o">-</span><span class="n">least_significant_digit</span>
+    <span class="n">exp</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">exp</span><span class="p">)</span> <span class="k">if</span> <span class="n">exp</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">exp</span><span class="p">)</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log2</span><span class="p">(</span><span class="mi">10</span><span class="o">**-</span><span class="n">exp</span><span class="p">))</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">bits</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">scale</span> <span class="o">*</span> <span class="n">data</span><span class="p">)</span> <span class="o">/</span> <span class="n">scale</span>
+
+
+<span class="c1"># Utilities to detect leaked instances.  See recipe 14.10 of the Python</span>
+<span class="c1"># Cookbook by Martelli &amp; Ascher.</span>
+<span class="n">tracked_classes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">weakref</span><span class="o">.</span><span class="n">ReferenceType</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">log_instance_creation</span><span class="p">(</span><span class="n">instance</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Log instance creation."""</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">instance</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tracked_classes</span><span class="p">:</span>
+            <span class="n">tracked_classes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">tracked_classes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">weakref</span><span class="o">.</span><span class="n">ref</span><span class="p">(</span><span class="n">instance</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">string_to_classes</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the list of tracked classes matching the input string."""</span>
+    <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"*"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tracked_classes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_logged_instances</span><span class="p">(</span><span class="n">classes</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"*"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Return the list of logged instances."""</span>
+    <span class="n">classnames</span> <span class="o">=</span> <span class="n">string_to_classes</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[(</span><span class="n">cn</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">tracked_classes</span><span class="p">[</span><span class="n">cn</span><span class="p">]))</span> <span class="k">for</span> <span class="n">cn</span> <span class="ow">in</span> <span class="n">classnames</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">count_logged_instances</span><span class="p">(</span><span class="n">classes</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="n">TextIO</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write to file the number of logged instances."""</span>
+    <span class="n">file</span><span class="o">.</span><span class="n">writelines</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">tracked_classes</span><span class="p">[</span><span class="n">classname</span><span class="p">])</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="k">for</span> <span class="n">classname</span> <span class="ow">in</span> <span class="n">string_to_classes</span><span class="p">(</span><span class="n">classes</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">list_logged_instances</span><span class="p">(</span><span class="n">classes</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="n">TextIO</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write to file the list of loggen instances."""</span>
+    <span class="k">for</span> <span class="n">classname</span> <span class="ow">in</span> <span class="n">string_to_classes</span><span class="p">(</span><span class="n">classes</span><span class="p">):</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">tracked_classes</span><span class="p">[</span><span class="n">classname</span><span class="p">]:</span>
+            <span class="n">obj</span> <span class="o">=</span> <span class="n">ref</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">obj</span><span class="si">!r}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dump_logged_instances</span><span class="p">(</span><span class="n">classes</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">file</span><span class="p">:</span> <span class="n">TextIO</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Dump the logged instances."""</span>
+    <span class="k">for</span> <span class="n">classname</span> <span class="ow">in</span> <span class="n">string_to_classes</span><span class="p">(</span><span class="n">classes</span><span class="p">):</span>
+        <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">tracked_classes</span><span class="p">[</span><span class="n">classname</span><span class="p">]:</span>
+            <span class="n">obj</span> <span class="o">=</span> <span class="n">ref</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">obj</span><span class="si">}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">file</span><span class="o">.</span><span class="n">writelines</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"        </span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="s2">&gt;20</span><span class="si">}</span><span class="s2"> : </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="p">)</span>
+
+
+<span class="c1">#</span>
+<span class="c1"># A class useful for cache usage</span>
+<span class="c1">#</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">CacheDict</span><span class="p">(</span><span class="nb">dict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A dictionary that prevents itself from growing too much."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">maxentries</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span> <span class="o">=</span> <span class="n">maxentries</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Protection against growing the cache too much</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span><span class="p">:</span>
+            <span class="c1"># Remove a 10% of (arbitrary) elements from the cache</span>
+            <span class="n">entries_to_remove</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span> <span class="o">/</span> <span class="mi">10</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="p">)[:</span><span class="n">entries_to_remove</span><span class="p">]:</span>
+                <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__delitem__</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">NailedDict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A dictionary which ignores its items when it has nails on it."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">maxentries</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span> <span class="o">=</span> <span class="n">maxentries</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="c1"># Only a restricted set of dictionary methods are supported.  That</span>
+    <span class="c1"># is why we buy instead of inherit.</span>
+
+    <span class="c1"># The following are intended to be used by ``Table`` code changing</span>
+    <span class="c1"># the set of usable indexes.</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Clear the dictionary."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">nail</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Increase the nail count."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">unnail</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Decrease the nail count."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">-=</span> <span class="mi">1</span>
+
+    <span class="c1"># The following are intended to be used by ``Table`` code handling</span>
+    <span class="c1"># conditions.</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the value for the specified key."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">default</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nailcount</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="n">cache</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span>
+        <span class="c1"># Protection against growing the cache too much</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span><span class="p">:</span>
+            <span class="c1"># Remove a 10% of (arbitrary) elements from the cache</span>
+            <span class="n">entries_to_remove</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">maxentries</span> <span class="o">//</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">cache</span><span class="p">)[:</span><span class="n">entries_to_remove</span><span class="p">]:</span>
+                <span class="k">del</span> <span class="n">cache</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+        <span class="n">cache</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">detect_number_of_cores</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Detect the number of cores on a system."""</span>
+    <span class="c1"># Linux, Unix and MacOS:</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s2">"sysconf"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s2">"SC_NPROCESSORS_ONLN"</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">sysconf_names</span><span class="p">:</span>
+            <span class="c1"># Linux &amp; Unix:</span>
+            <span class="n">ncpus</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">sysconf</span><span class="p">(</span><span class="s2">"SC_NPROCESSORS_ONLN"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ncpus</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="n">ncpus</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">ncpus</span>
+        <span class="k">else</span><span class="p">:</span>  <span class="c1"># OSX:</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">popen2</span><span class="p">(</span><span class="s2">"sysctl -n hw.ncpu"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+    <span class="c1"># Windows:</span>
+    <span class="k">if</span> <span class="s2">"NUMBER_OF_PROCESSORS"</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">:</span>
+        <span class="n">ncpus</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"NUMBER_OF_PROCESSORS"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">ncpus</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">ncpus</span>
+    <span class="k">return</span> <span class="mi">1</span>  <span class="c1"># Default</span>
+
+
+<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">override_locale</span><span class="p">(</span><span class="n">category</span><span class="p">,</span> <span class="n">locale_string</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Context manager to temporary override locales."""</span>
+    <span class="n">prev_locale_string</span> <span class="o">=</span> <span class="n">locale</span><span class="o">.</span><span class="n">setlocale</span><span class="p">(</span><span class="n">category</span><span class="p">)</span>
+    <span class="n">locale</span><span class="o">.</span><span class="n">setlocale</span><span class="p">(</span><span class="n">category</span><span class="p">,</span> <span class="n">locale_string</span><span class="p">)</span>
+    <span class="k">yield</span>
+    <span class="n">locale</span><span class="o">.</span><span class="n">setlocale</span><span class="p">(</span><span class="n">category</span><span class="p">,</span> <span class="n">prev_locale_string</span><span class="p">)</span>
+
+
+<span class="c1"># locale.getdefaultlocale()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">getdefaultlocale</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Return the default locale.</span>
+
+<span class="sd">    This is a replacement for the deprecated ``locale.getdefaultlocale()``.</span>
+<span class="sd">    """</span>
+    <span class="k">with</span> <span class="n">override_locale</span><span class="p">(</span><span class="n">locale</span><span class="o">.</span><span class="n">LC_ALL</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span>
+        <span class="n">current_encoding</span> <span class="o">=</span> <span class="n">locale</span><span class="o">.</span><span class="n">getencoding</span><span class="p">()</span>
+        <span class="n">current_locale</span> <span class="o">=</span> <span class="n">locale</span><span class="o">.</span><span class="n">setlocale</span><span class="p">(</span><span class="n">locale</span><span class="o">.</span><span class="n">LC_ALL</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">current_locale</span><span class="p">,</span> <span class="n">current_encoding</span>
+
+
+<div class="viewcode-block" id="print_versions">
+<a class="viewcode-back" href="../../usersguide/libref/top_level.html#tables.print_versions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_versions</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Print all the versions of software that PyTables relies on."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">numexpr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ne</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">which_lib_version</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">blosc_get_complib_info_</span> <span class="k">as</span> <span class="n">blosc_get_complib_info</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.utilsextension</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">blosc2_get_complib_info_</span> <span class="k">as</span> <span class="n">blosc2_get_complib_info</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"-="</span> <span class="o">*</span> <span class="mi">38</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PyTables version:    </span><span class="si">{</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"HDF5 version:        </span><span class="si">{</span><span class="n">which_lib_version</span><span class="p">(</span><span class="s1">'hdf5'</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"NumPy version:       </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">tinfo</span> <span class="o">=</span> <span class="n">which_lib_version</span><span class="p">(</span><span class="s2">"zlib"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">ne</span><span class="o">.</span><span class="n">use_vml</span><span class="p">:</span>
+        <span class="c1"># Get only the main version number and strip out all the rest</span>
+        <span class="n">vml_version</span> <span class="o">=</span> <span class="n">ne</span><span class="o">.</span><span class="n">get_vml_version</span><span class="p">()</span>
+        <span class="n">vml_version</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s2">"[0-9.]+"</span><span class="p">,</span> <span class="n">vml_version</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">vml_avail</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"using VML/MKL </span><span class="si">{</span><span class="n">vml_version</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">vml_avail</span> <span class="o">=</span> <span class="s2">"not using Intel's VML/MKL"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Numexpr version:     </span><span class="si">{</span><span class="n">ne</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">vml_avail</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tinfo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Zlib version:        </span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (in Python interpreter)"</span><span class="p">)</span>
+    <span class="n">tinfo</span> <span class="o">=</span> <span class="n">which_lib_version</span><span class="p">(</span><span class="s2">"lzo"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tinfo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LZO version:         </span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">tinfo</span> <span class="o">=</span> <span class="n">which_lib_version</span><span class="p">(</span><span class="s2">"bzip2"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tinfo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BZIP2 version:       </span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">tinfo</span> <span class="o">=</span> <span class="n">which_lib_version</span><span class="p">(</span><span class="s2">"blosc"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tinfo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">blosc_date</span> <span class="o">=</span> <span class="n">tinfo</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Blosc version:       </span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">blosc_date</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">blosc_cinfo</span> <span class="o">=</span> <span class="n">blosc_get_complib_info</span><span class="p">()</span>
+        <span class="n">blosc_cinfo</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">blosc_cinfo</span><span class="o">.</span><span class="n">items</span><span class="p">())]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Blosc compressors:   </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blosc_cinfo</span><span class="p">)))</span>
+        <span class="n">blosc_finfo</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"shuffle"</span><span class="p">,</span> <span class="s2">"bitshuffle"</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Blosc filters:       </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blosc_finfo</span><span class="p">)))</span>
+    <span class="n">tinfo</span> <span class="o">=</span> <span class="n">which_lib_version</span><span class="p">(</span><span class="s2">"blosc2"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">tinfo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">blosc2_date</span> <span class="o">=</span> <span class="n">tinfo</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Blosc2 version:      </span><span class="si">{</span><span class="n">tinfo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">blosc2_date</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">blosc2_cinfo</span> <span class="o">=</span> <span class="n">blosc2_get_complib_info</span><span class="p">()</span>
+        <span class="n">blosc2_cinfo</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">blosc2_cinfo</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+        <span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Blosc2 compressors:  </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blosc2_cinfo</span><span class="p">)))</span>
+        <span class="n">blosc2_finfo</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"shuffle"</span><span class="p">,</span> <span class="s2">"bitshuffle"</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Blosc2 filters:      </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">blosc2_finfo</span><span class="p">)))</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">Cython</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span> <span class="k">as</span> <span class="n">cython_version</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cython version:      </span><span class="si">{</span><span class="n">cython_version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="k">pass</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Python version:      </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Platform:            </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">platform</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># if os.name == 'posix':</span>
+    <span class="c1">#     (sysname, nodename, release, version, machine) = os.uname()</span>
+    <span class="c1">#     print(f"Platform:          {sys.platform}-{machine}")</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Byte-ordering:       </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">byteorder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Detected cores:      </span><span class="si">{</span><span class="n">detect_number_of_cores</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Default encoding:    </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getdefaultencoding</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Default FS encoding: </span><span class="si">{</span><span class="n">sys</span><span class="o">.</span><span class="n">getfilesystemencoding</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Default locale:      </span><span class="si">{</span><span class="n">getdefaultlocale</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"-="</span> <span class="o">*</span> <span class="mi">38</span><span class="p">)</span>
+
+    <span class="c1"># This should improve readability when tests are run by CI tools</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

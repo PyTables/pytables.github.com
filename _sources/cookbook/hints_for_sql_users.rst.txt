@@ -75,7 +75,7 @@ Creating a table
 
 PyTables supports some other *datasets* besides tables, and they're not
 arranged in a flat namespace, but rather into a *hierarchical* one (see an
-introduction to the _ref:`object tree <ObjectTreeSection>`);
+introduction to the :ref:`object tree <ObjectTreeSection>`);
 however, due to the nature of these recipes, we'll limit ourselves to tables
 in the *root group*.
 The basic syntax for table creation under SQL is::
@@ -214,7 +214,7 @@ Indexing is supported in the versions of PyTables >= 2.3 (and in PyTablesPro).
 However, indexes don't have names and they are bound to single columns.
 Following the object-oriented philosophy of PyTables, index creation is a
 method (:meth:`tables.Column.create_index`) of a :class:`tables.Column` object
-of a table, which you can access trough its ``cols`` accessor.
+of a table, which you can access through its ``cols`` accessor.
 
 ::
     tbl.cols.column_name.create_index()
@@ -373,7 +373,7 @@ quite decoupled operations, so we will have a look at querying later and
 assume that you already know the set of rows you want to update.
 
 If the set happens to be a slice of the table, you may use the
-:`meth:`tables.Table.modify_rows` method or its equivalent
+:meth:`tables.Table.modify_rows` method or its equivalent
 :meth:`tables.Table.__setitem__` notation::
 
     rows = [
@@ -381,7 +381,7 @@ If the set happens to be a slice of the table, you may use the
         ('bar', 0.5, 0.0, 100.0),
         ('foo', 1.0, 1.0,  25.0)
     ]
-    tbl.modifyRows(start=6, stop=13, step=3, rows=rows)
+    tbl.modify_rows(start=6, stop=13, step=3, rows=rows)
     tbl[6:13:3] = rows  # this is the same
 
 If you just want to update some columns in the slice, use the
@@ -692,22 +692,27 @@ Sorting the results of a selection
 Grouping the results of a selection
 ===================================
 
-By making use of the :func:`itertools.groupby` utility, you can group results
-by field::
+If ``mytable`` is sorted by ``pressure``, use :func:`itertools.groupby` to
+sum ``energy`` and ``ADCcount`` for each pressure::
 
-    group = {} # dictionary to put results grouped by 'pressure'
+    import itertools
+
     def pressure_selector(row):
         return row['pressure']
-    for pressure, rows_grouped_by_pressure in itertools.groupby(mytable, pressure_selector):
-        group[pressure] = sum((r['energy'] + r['ADCcount'] for r in rows_grouped_by_pressure))
 
-However, :func:`itertools.groupby` assumes the incoming array is sorted by the
-grouping field.
-If not, there are multiple groups with the same grouper returned.
-In the example, mytable thus has to be sorted on pressure, or the last line
-should be changed to::
+    group = {}
+    for pressure, rows in itertools.groupby(mytable, pressure_selector):
+        group[pressure] = sum(r['energy'] + r['ADCcount'] for r in rows)
 
-    group[pressure] += sum((r['energy'] + r['ADCcount'] for r in rows_grouped_by_pressure))
+:func:`itertools.groupby` groups only consecutive rows with the same key.
+For example, pressures of 10, 20, and 10 produce three groups, so the last
+assignment overwrites the first total for 10.  For unsorted rows, accumulate
+each pressure's total in a single pass, starting at zero for each new key::
+
+    group = {}
+    for row in mytable:
+        pressure = row['pressure']
+        group[pressure] = group.get(pressure, 0) + row['energy'] + row['ADCcount']
 
 
 -----
@@ -715,7 +720,7 @@ should be changed to::
 
 .. target-notes::
 
-.. _`PyTables users' list`: https://lists.sourceforge.net/lists/listinfo/pytables-users
+.. _`PyTables users' list`: https://groups.google.com/g/pytables-users
 .. _`User's Guide`: https://www.pytables.org/usersguide
 .. _HDF5: http://www.hdfgroup.org/HDF5
 .. _SQLite: http://www.sqlite.org

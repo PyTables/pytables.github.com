@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.carray &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.carray &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.carray</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,7 +92,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.carray</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Here is defined the CArray class.&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Here is defined the CArray class."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -104,21 +105,22 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.atom</span><span class="w"> </span><span class="kn">import</span> <span class="n">Atom</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.array</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">correct_byteorder</span><span class="p">,</span> <span class="n">SizeType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizeType</span><span class="p">,</span> <span class="n">correct_byteorder</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.group</span><span class="w"> </span><span class="kn">import</span> <span class="n">Group</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Filters</span>
 
 <span class="c1"># default version for CARRAY objects</span>
-<span class="c1"># obversion = &quot;1.0&quot;    # Support for time &amp; enumerated datatypes.</span>
-<span class="n">obversion</span> <span class="o">=</span> <span class="s2">&quot;1.1&quot;</span>  <span class="c1"># Numeric and numarray flavors are gone.</span>
+<span class="c1"># obversion = "1.0"    # Support for time &amp; enumerated datatypes.</span>
+<span class="c1"># obversion = "1.1"    # Numeric and numarray flavors are gone.</span>
+<span class="n">obversion</span> <span class="o">=</span> <span class="s2">"1.2"</span>  <span class="c1"># This adds support for datetime64 datatypes.</span>
 
 
 <div class="viewcode-block" id="CArray">
 <a class="viewcode-back" href="../../usersguide/libref/homogenous_storage.html#tables.CArray">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">CArray</span><span class="p">(</span><span class="n">Array</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;This class represents homogeneous datasets in an HDF5 file.</span>
+<span class="w">    </span><span class="sd">"""Class that represent homogeneous datasets in an HDF5 file.</span>
 
 <span class="sd">    The difference between a CArray and a normal Array (see</span>
 <span class="sd">    :ref:`ArrayClassDescr`), from which it inherits, is that a CArray</span>
@@ -163,8 +165,8 @@
 <span class="sd">       value is calculated (which is recommended).</span>
 
 <span class="sd">    byteorder</span>
-<span class="sd">        The byteorder of the data *on disk*, specified as &#39;little&#39;</span>
-<span class="sd">        or &#39;big&#39;.  If this is not specified, the byteorder is that</span>
+<span class="sd">        The byteorder of the data *on disk*, specified as 'little'</span>
+<span class="sd">        or 'big'.  If this is not specified, the byteorder is that</span>
 <span class="sd">        of the platform.</span>
 
 <span class="sd">    track_times</span>
@@ -185,14 +187,15 @@
 <span class="sd">        import numpy as np</span>
 <span class="sd">        import tables as tb</span>
 
-<span class="sd">        fileName = &#39;carray1.h5&#39;</span>
+<span class="sd">        fileName = "carray1.h5"</span>
 <span class="sd">        shape = (200, 300)</span>
 <span class="sd">        atom = tb.UInt8Atom()</span>
-<span class="sd">        filters = tb.Filters(complevel=5, complib=&#39;zlib&#39;)</span>
+<span class="sd">        filters = tb.Filters(complevel=5, complib="zlib")</span>
 
-<span class="sd">        h5f = tb.open_file(fileName, &#39;w&#39;)</span>
-<span class="sd">        ca = h5f.create_carray(h5f.root, &#39;carray&#39;, atom, shape,</span>
-<span class="sd">                               filters=filters)</span>
+<span class="sd">        h5f = tb.open_file(fileName, "w")</span>
+<span class="sd">        ca = h5f.create_carray(</span>
+<span class="sd">            h5f.root, "carray", atom, shape, filters=filters</span>
+<span class="sd">        )</span>
 
 <span class="sd">        # Fill a hyperslab in ``ca``.</span>
 <span class="sd">        ca[10:60, 20:70] = np.ones((50, 50))</span>
@@ -206,21 +209,21 @@
 
 <span class="sd">    The output for the previous script is something like::</span>
 
-<span class="sd">        carray1.h5 (File) &#39;&#39;</span>
-<span class="sd">        Last modif.: &#39;Thu Apr 12 10:15:38 2007&#39;</span>
+<span class="sd">        carray1.h5 (File) ''</span>
+<span class="sd">        Last modif.: 'Thu Apr 12 10:15:38 2007'</span>
 <span class="sd">        Object Tree:</span>
-<span class="sd">        / (RootGroup) &#39;&#39;</span>
-<span class="sd">        /carray (CArray(200, 300), shuffle, zlib(5)) &#39;&#39;</span>
+<span class="sd">        / (RootGroup) ''</span>
+<span class="sd">        /carray (CArray(200, 300), shuffle, zlib(5)) ''</span>
 
 <span class="sd">        [[0 0 0 0]</span>
 <span class="sd">         [0 0 0 0]</span>
 <span class="sd">         [0 0 1 1]</span>
 <span class="sd">         [0 0 1 1]]</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="c1"># Class identifier.</span>
-    <span class="n">_c_classid</span> <span class="o">=</span> <span class="s2">&quot;CARRAY&quot;</span>
+    <span class="n">_c_classid</span> <span class="o">=</span> <span class="s2">"CARRAY"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -228,7 +231,7 @@
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">atom</span><span class="p">:</span> <span class="n">Atom</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">shape</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
         <span class="n">filters</span><span class="p">:</span> <span class="n">Filters</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">chunkshape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">byteorder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -237,79 +240,79 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">atom</span> <span class="o">=</span> <span class="n">atom</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;An `Atom` instance representing the shape, type of the atomic</span>
+<span class="w">        </span><span class="sd">"""An `Atom` instance representing the shape, type of the atomic</span>
 <span class="sd">        objects to be saved.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The shape of the stored array.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The shape of the stored array."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">extdim</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>  <span class="c1"># `CArray` objects are not enlargeable by default</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The index of the enlargeable dimension.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The index of the enlargeable dimension."""</span>
 
         <span class="c1"># Other private attributes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The object version of this array.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The object version of this array."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_new</span> <span class="o">=</span> <span class="n">new</span> <span class="o">=</span> <span class="n">atom</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Is this the first time the node has been created?&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Is this the first time the node has been created?"""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_new_title</span> <span class="o">=</span> <span class="n">title</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;New title for this node.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""New title for this node."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the ``Array`` object must be converted or not.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Whether the ``Array`` object must be converted or not."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_chunkshape</span> <span class="o">=</span> <span class="n">chunkshape</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Private storage for the `chunkshape` property of the leaf.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Private storage for the `chunkshape` property of the leaf."""</span>
 
         <span class="c1"># Miscellaneous iteration rubbish.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Starting row for the current iteration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Starting row for the current iteration."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Stopping row for the current iteration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Stopping row for the current iteration."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Step size for the current iteration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Step size for the current iteration."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_nrowsread</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Number of rows read up to the current state of iteration.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Number of rows read up to the current state of iteration."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_startb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Starting row for current buffer.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Starting row for current buffer."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_stopb</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Stopping row for current buffer. &quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Stopping row for current buffer. """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_row</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current row in iterators (sentinel).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Current row in iterators (sentinel)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_init</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether we are in the middle of an iteration or not (sentinel).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Whether we are in the middle of an iteration or not (sentinel)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">listarr</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Current buffer in iterators.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Current buffer in iterators."""</span>
 
         <span class="k">if</span> <span class="n">new</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="n">Atom</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">&quot;atom parameter should be an instance of &quot;</span>
-                    <span class="s2">&quot;tables.Atom and you passed a </span><span class="si">%s</span><span class="s2">.&quot;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">atom</span><span class="p">)</span>
+                    <span class="s2">"atom parameter should be an instance of "</span>
+                    <span class="sa">f</span><span class="s2">"tables.Atom and you passed a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">atom</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
                 <span class="p">)</span>
             <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;you must specify a non-empty shape&quot;</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"you must specify a non-empty shape"</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">shape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+            <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="s2">&quot;`shape` parameter must be a sequence &quot;</span>
-                    <span class="s2">&quot;and you passed a </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
-                <span class="p">)</span>
+                    <span class="s2">"`shape` parameter must be a sequence "</span>
+                    <span class="sa">f</span><span class="s2">"and you passed a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">SizeType</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shape</span><span class="p">)</span>
 
             <span class="k">if</span> <span class="n">chunkshape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">try</span><span class="p">:</span>
                     <span class="n">chunkshape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">)</span>
-                <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
+                <span class="k">except</span> <span class="ne">TypeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                        <span class="s2">&quot;`chunkshape` parameter must be a sequence &quot;</span>
-                        <span class="s2">&quot;and you passed a </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="nb">type</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">)</span>
-                    <span class="p">)</span>
+                        <span class="s2">"`chunkshape` parameter must be a sequence "</span>
+                        <span class="sa">f</span><span class="s2">"and you passed a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
                 <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">):</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">&quot;the shape (</span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">) and chunkshape &quot;</span>
-                        <span class="sa">f</span><span class="s2">&quot;(</span><span class="si">{</span><span class="n">chunkshape</span><span class="si">}</span><span class="s2">) ranks must be equal.&quot;</span>
+                        <span class="sa">f</span><span class="s2">"the shape (</span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">) and chunkshape "</span>
+                        <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">chunkshape</span><span class="si">}</span><span class="s2">) ranks must be equal."</span>
                     <span class="p">)</span>
-                <span class="k">elif</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="s2">&quot;chunkshape parameter cannot have &quot;</span> <span class="s2">&quot;zero-dimensions.&quot;</span>
+                        <span class="s2">"chunkshape parameter cannot have zero-dimensions."</span>
                     <span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_v_chunkshape</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">SizeType</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">chunkshape</span><span class="p">)</span>
 
@@ -319,14 +322,14 @@
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_create</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a new array in file (specific part).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Create a new array in file (specific part)."""</span>
         <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;shape parameter cannot have zero-dimensions.&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"shape parameter cannot have zero-dimensions."</span><span class="p">)</span>
         <span class="c1"># Finish the common part of creation process</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_create_common</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nrows</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_create_common</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expectedrows</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a new array in file (common part).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Create a new array in file (common part)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_version</span> <span class="o">=</span> <span class="n">obversion</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_chunkshape</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -345,7 +348,7 @@
             <span class="c1"># needed for setting attributes in some descendants later</span>
             <span class="c1"># on</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_v_objectid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_carray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_new_title</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># XXX</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
             <span class="c1"># Problems creating the Array on disk. Close node and re-raise.</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">flush</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
             <span class="k">raise</span>
@@ -365,8 +368,8 @@
         <span class="n">_log</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">CArray</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Private part of Leaf.copy() for each kind of leaf.&quot;&quot;&quot;</span>
-        <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_range_read</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""Private part of Leaf.copy() for each kind of leaf."""</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
         <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
         <span class="n">shape</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
         <span class="n">shape</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">))</span>
@@ -374,9 +377,6 @@
         <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nrowsinbuf</span>
         <span class="c1"># The slices parameter for self.__getitem__</span>
         <span class="n">slices</span> <span class="o">=</span> <span class="p">[</span><span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">]</span>
-        <span class="c1"># This is a hack to prevent doing unnecessary conversions</span>
-        <span class="c1"># when copying buffers</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="c1"># Build the new CArray object</span>
         <span class="n">obj</span> <span class="o">=</span> <span class="n">CArray</span><span class="p">(</span>
             <span class="n">group</span><span class="p">,</span>
@@ -388,24 +388,28 @@
             <span class="n">chunkshape</span><span class="o">=</span><span class="n">chunkshape</span><span class="p">,</span>
             <span class="n">_log</span><span class="o">=</span><span class="n">_log</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="c1"># Start the copy itself</span>
-        <span class="k">for</span> <span class="n">start2</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span><span class="p">):</span>
-            <span class="c1"># Save the records on disk</span>
-            <span class="n">stop2</span> <span class="o">=</span> <span class="n">start2</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span>
-            <span class="k">if</span> <span class="n">stop2</span> <span class="o">&gt;</span> <span class="n">stop</span><span class="p">:</span>
-                <span class="n">stop2</span> <span class="o">=</span> <span class="n">stop</span>
-            <span class="c1"># Set the proper slice in the main dimension</span>
-            <span class="n">slices</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start2</span><span class="p">,</span> <span class="n">stop2</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-            <span class="n">start3</span> <span class="o">=</span> <span class="p">(</span><span class="n">start2</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">//</span> <span class="n">step</span>
-            <span class="n">stop3</span> <span class="o">=</span> <span class="n">start3</span> <span class="o">+</span> <span class="n">nrowsinbuf</span>
-            <span class="k">if</span> <span class="n">stop3</span> <span class="o">&gt;</span> <span class="n">shape</span><span class="p">[</span><span class="n">maindim</span><span class="p">]:</span>
-                <span class="n">stop3</span> <span class="o">=</span> <span class="n">shape</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span>
-            <span class="c1"># The next line should be generalised if, in the future,</span>
-            <span class="c1"># maindim is designed to be different from 0 in CArrays.</span>
-            <span class="c1"># See ticket #199.</span>
-            <span class="n">obj</span><span class="p">[</span><span class="n">start3</span><span class="p">:</span><span class="n">stop3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">slices</span><span class="p">))</span>
-        <span class="c1"># Activate the conversion again (default)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="c1"># Avoid unnecessary flavor conversions when copying buffers.</span>
+        <span class="n">convert</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="c1"># Start the copy itself</span>
+            <span class="k">for</span> <span class="n">start2</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span><span class="p">):</span>
+                <span class="c1"># Save the records on disk</span>
+                <span class="n">stop2</span> <span class="o">=</span> <span class="n">start2</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span>
+                <span class="n">stop2</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">stop2</span><span class="p">,</span> <span class="n">stop</span><span class="p">)</span>
+
+                <span class="c1"># Set the proper slice in the main dimension</span>
+                <span class="n">slices</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start2</span><span class="p">,</span> <span class="n">stop2</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
+                <span class="n">start3</span> <span class="o">=</span> <span class="p">(</span><span class="n">start2</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">//</span> <span class="n">step</span>
+                <span class="n">stop3</span> <span class="o">=</span> <span class="n">start3</span> <span class="o">+</span> <span class="n">nrowsinbuf</span>
+                <span class="n">stop3</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">stop3</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="n">maindim</span><span class="p">])</span>
+
+                <span class="c1"># The next line should be generalised if, in the future,</span>
+                <span class="c1"># maindim is designed to be different from 0 in CArrays.</span>
+                <span class="c1"># See ticket #199.</span>
+                <span class="n">obj</span><span class="p">[</span><span class="n">start3</span><span class="p">:</span><span class="n">stop3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">slices</span><span class="p">))</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="n">convert</span>
         <span class="n">nbytes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">SizeType</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">atom</span><span class="o">.</span><span class="n">size</span>
 
         <span class="k">return</span> <span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">nbytes</span><span class="p">)</span></div>
@@ -419,7 +423,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

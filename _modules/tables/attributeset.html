@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.attributeset &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.attributeset &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.attributeset</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,25 +92,30 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.attributeset</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Here is defined the AttributeSet class.&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Here is defined the AttributeSet class."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pickle</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">ptpickle</span> <span class="k">as</span> <span class="n">pickle</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">hdf5extension</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_attribute_name</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">isreservedname</span><span class="p">,</span> <span class="n">check_attribute_name</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizeType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Filters</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">class_name_dict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.undoredo</span><span class="w"> </span><span class="kn">import</span> <span class="n">attr_to_shadow</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClosedNodeError</span><span class="p">,</span> <span class="n">FiltersWarning</span><span class="p">,</span> <span class="n">PerformanceWarning</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FiltersWarning</span><span class="p">,</span>
+    <span class="n">ClosedNodeError</span><span class="p">,</span>
+    <span class="n">PerformanceWarning</span><span class="p">,</span>
+    <span class="n">PickleNotAllowedError</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
@@ -117,55 +123,62 @@
 
 <span class="c1"># System attributes</span>
 <span class="n">SYS_ATTRS</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;CLASS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;VERSION&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;TITLE&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;NROWS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;EXTDIM&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ENCODING&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;PYTABLES_FORMAT_VERSION&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;FLAVOR&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;FILTERS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;AUTO_INDEX&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;DIRTY&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;NODE_TYPE&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;NODE_TYPE_VERSION&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;PSEUDOATOM&quot;</span><span class="p">,</span>
+    <span class="s2">"CLASS"</span><span class="p">,</span>
+    <span class="s2">"VERSION"</span><span class="p">,</span>
+    <span class="s2">"TITLE"</span><span class="p">,</span>
+    <span class="s2">"NROWS"</span><span class="p">,</span>
+    <span class="s2">"EXTDIM"</span><span class="p">,</span>
+    <span class="s2">"ENCODING"</span><span class="p">,</span>
+    <span class="s2">"PYTABLES_FORMAT_VERSION"</span><span class="p">,</span>
+    <span class="s2">"FLAVOR"</span><span class="p">,</span>
+    <span class="s2">"FILTERS"</span><span class="p">,</span>
+    <span class="s2">"AUTO_INDEX"</span><span class="p">,</span>
+    <span class="s2">"DIRTY"</span><span class="p">,</span>
+    <span class="s2">"NODE_TYPE"</span><span class="p">,</span>
+    <span class="s2">"NODE_TYPE_VERSION"</span><span class="p">,</span>
+    <span class="s2">"PSEUDOATOM"</span><span class="p">,</span>
+    <span class="s2">"DATETIME_UNIT"</span><span class="p">,</span>
 <span class="p">]</span>
 <span class="c1"># Prefixes of other system attributes</span>
-<span class="n">SYS_ATTRS_PREFIXES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;FIELD_&quot;</span><span class="p">]</span>
+<span class="n">SYS_ATTRS_PREFIXES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FIELD_"</span><span class="p">]</span>
 <span class="c1"># RO_ATTRS will be disabled and let the user modify them if they</span>
 <span class="c1"># want to. The user is still not allowed to remove or rename</span>
 <span class="c1"># system attributes. Francesc Alted 2004-12-19</span>
 <span class="c1"># Read-only attributes:</span>
-<span class="c1"># RO_ATTRS = [&quot;CLASS&quot;, &quot;FLAVOR&quot;, &quot;VERSION&quot;, &quot;NROWS&quot;, &quot;EXTDIM&quot;,</span>
-<span class="c1">#             &quot;PYTABLES_FORMAT_VERSION&quot;, &quot;FILTERS&quot;,</span>
-<span class="c1">#             &quot;NODE_TYPE&quot;, &quot;NODE_TYPE_VERSION&quot;]</span>
+<span class="c1"># RO_ATTRS = ["CLASS", "FLAVOR", "VERSION", "NROWS", "EXTDIM",</span>
+<span class="c1">#             "PYTABLES_FORMAT_VERSION", "FILTERS",</span>
+<span class="c1">#             "NODE_TYPE", "NODE_TYPE_VERSION"]</span>
 <span class="c1"># RO_ATTRS = []</span>
 
 <span class="c1"># The next attributes are not meant to be copied during a Node copy process</span>
 <span class="n">SYS_ATTRS_NOTTOBECOPIED</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;CLASS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;VERSION&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;TITLE&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;NROWS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;EXTDIM&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;PYTABLES_FORMAT_VERSION&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;FILTERS&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;ENCODING&quot;</span><span class="p">,</span>
+    <span class="s2">"CLASS"</span><span class="p">,</span>
+    <span class="s2">"VERSION"</span><span class="p">,</span>
+    <span class="s2">"TITLE"</span><span class="p">,</span>
+    <span class="s2">"NROWS"</span><span class="p">,</span>
+    <span class="s2">"EXTDIM"</span><span class="p">,</span>
+    <span class="s2">"PYTABLES_FORMAT_VERSION"</span><span class="p">,</span>
+    <span class="s2">"FILTERS"</span><span class="p">,</span>
+    <span class="s2">"ENCODING"</span><span class="p">,</span>
+    <span class="s2">"DATETIME_UNIT"</span><span class="p">,</span>
 <span class="p">]</span>
 <span class="c1"># Attributes forced to be copied during node copies</span>
-<span class="n">FORCE_COPY_CLASS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;CLASS&quot;</span><span class="p">,</span> <span class="s2">&quot;VERSION&quot;</span><span class="p">]</span>
+<span class="n">FORCE_COPY_CLASS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CLASS"</span><span class="p">,</span> <span class="s2">"VERSION"</span><span class="p">]</span>
 <span class="c1"># Regular expression for column default values.</span>
-<span class="n">_field_fill_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot;^FIELD_[0-9]+_FILL$&quot;</span><span class="p">)</span>
+<span class="n">_field_fill_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"^FIELD_[0-9]+_FILL$"</span><span class="p">)</span>
 <span class="c1"># Regular expression for fixing old pickled filters.</span>
-<span class="n">_old_filters_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rb</span><span class="s2">&quot;\(([ic])tables\.Leaf\n&quot;</span><span class="p">)</span>
+<span class="n">_old_filters_re</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">rb</span><span class="s2">"\(([ic])tables\.Leaf\n"</span><span class="p">)</span>
 <span class="c1"># Fixed version of the previous string.</span>
-<span class="n">_new_filters_sub</span> <span class="o">=</span> <span class="sa">rb</span><span class="s2">&quot;(\1tables.filters\n&quot;</span>
+<span class="n">_new_filters_sub</span> <span class="o">=</span> <span class="sa">rb</span><span class="s2">"(\1tables.filters\n"</span>
+<span class="n">_UNPICKLE_FATAL_ERRORS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">PickleNotAllowedError</span><span class="p">,</span>
+    <span class="ne">MemoryError</span><span class="p">,</span>
+    <span class="ne">RecursionError</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">issysattrname</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check if a name is a system attribute or not.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Check if a name is a system attribute or not."""</span>
     <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span>
         <span class="n">name</span> <span class="ow">in</span> <span class="n">SYS_ATTRS</span>
         <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">([</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="k">for</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="n">SYS_ATTRS_PREFIXES</span><span class="p">])</span>
@@ -175,7 +188,7 @@
 <div class="viewcode-block" id="AttributeSet">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.attributeset.AttributeSet">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AttributeSet</span><span class="p">(</span><span class="n">hdf5extension</span><span class="o">.</span><span class="n">AttributeSet</span><span class="p">):</span>
-<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;Container for the HDF5 attributes of a Node.</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Container for the HDF5 attributes of a Node.</span>
 
 <span class="sd">    This class provides methods to create new HDF5 node attributes,</span>
 <span class="sd">    and to get, rename or delete existing ones.</span>
@@ -213,40 +226,34 @@
 <span class="sd">    make sure you are able to read them with generic HDF5 tools, you</span>
 <span class="sd">    should make use of *scalar or homogeneous/structured array NumPy</span>
 <span class="sd">    objects* (for example, numpy.int64(1) or numpy.array([1, 2, 3],</span>
-<span class="sd">    dtype=&#39;int16&#39;)).</span>
+<span class="sd">    dtype='int16')).</span>
 
-<span class="sd">    One more advice: because of the various potential difficulties in</span>
-<span class="sd">    restoring a Python object stored in an attribute, you may end up</span>
-<span class="sd">    getting a pickle string where a Python object is expected. If this</span>
-<span class="sd">    is the case, you may wish to run pickle.loads() on that string to</span>
-<span class="sd">    get an idea of where things went wrong, as shown in this example::</span>
+<span class="sd">    Serializing a non-native value issues :exc:`PickleSecurityWarning`, since</span>
+<span class="sd">    reading the resulting attribute later requires unpickling.</span>
+
+<span class="sd">    Automatic unpickling remains enabled by default in PyTables 3.12 for</span>
+<span class="sd">    compatibility.  Loading pickle data can execute arbitrary code, so open</span>
+<span class="sd">    untrusted files with ``allow_pickle=False``.  Disabled files return</span>
+<span class="sd">    pickled attributes as raw bytes, as shown in this example::</span>
 
 <span class="sd">        &gt;&gt;&gt; import os, tempfile</span>
 <span class="sd">        &gt;&gt;&gt; import tables as tb</span>
 <span class="sd">        &gt;&gt;&gt;</span>
 <span class="sd">        &gt;&gt;&gt; class MyClass:</span>
-<span class="sd">        ...     foo = &#39;bar&#39;</span>
+<span class="sd">        ...     foo = 'bar'</span>
 <span class="sd">        ...</span>
 <span class="sd">        &gt;&gt;&gt; myObject = MyClass()  # save object of custom class in HDF5 attr</span>
-<span class="sd">        &gt;&gt;&gt; h5fname = tempfile.mktemp(suffix=&#39;.h5&#39;)</span>
-<span class="sd">        &gt;&gt;&gt; h5f = tb.open_file(h5fname, &#39;w&#39;)</span>
-<span class="sd">        &gt;&gt;&gt; h5f.root._v_attrs.obj = myObject  # store the object</span>
-<span class="sd">        &gt;&gt;&gt; print(h5f.root._v_attrs.obj.foo)  # retrieve it</span>
-<span class="sd">        bar</span>
-<span class="sd">        &gt;&gt;&gt; h5f.close()</span>
-<span class="sd">        &gt;&gt;&gt;</span>
-<span class="sd">        &gt;&gt;&gt; del MyClass, myObject  # delete class of object and reopen file</span>
-<span class="sd">        &gt;&gt;&gt; h5f = tb.open_file(h5fname, &#39;r&#39;)</span>
-<span class="sd">        &gt;&gt;&gt; print(repr(h5f.root._v_attrs.obj))</span>
-<span class="sd">        b&#39;ccopy_reg\\n_reconstructor...</span>
-<span class="sd">        &gt;&gt;&gt; import pickle  # let&#39;s unpickle that to see what went wrong</span>
-<span class="sd">        &gt;&gt;&gt; pickle.loads(h5f.root._v_attrs.obj)</span>
-<span class="sd">        Traceback (most recent call last):</span>
+<span class="sd">        &gt;&gt;&gt; h5fname = tempfile.mktemp(suffix='.h5')</span>
+<span class="sd">        &gt;&gt;&gt; with tb.open_file(h5fname, 'w') as h5f:</span>
+<span class="sd">        ...     h5f.root._v_attrs.obj = myObject</span>
 <span class="sd">        ...</span>
-<span class="sd">        AttributeError: Can&#39;t get attribute &#39;MyClass&#39; ...</span>
-<span class="sd">        &gt;&gt;&gt; # So the problem was not in the stored object,</span>
-<span class="sd">        ... # but in the *environment* where it was restored.</span>
-<span class="sd">        ... h5f.close()</span>
+<span class="sd">        &gt;&gt;&gt; with tb.open_file(h5fname, 'r', allow_pickle=False) as h5f:</span>
+<span class="sd">        ...     print(repr(h5f.root._v_attrs.obj))</span>
+<span class="sd">        b'ccopy_reg\\n_reconstructor...</span>
+<span class="sd">        &gt;&gt;&gt; with tb.open_file(h5fname, 'r') as h5f:</span>
+<span class="sd">        ...     print(h5f.root._v_attrs.obj.foo)</span>
+<span class="sd">        bar</span>
+<span class="sd">        &gt;&gt;&gt;</span>
 <span class="sd">        &gt;&gt;&gt; os.remove(h5fname)</span>
 
 
@@ -257,7 +264,7 @@
 <span class="sd">    read, assign or delete attributes on disk by just using the next</span>
 <span class="sd">    constructs::</span>
 
-<span class="sd">        leaf.attrs.myattr = &#39;str attr&#39;    # set a string (native support)</span>
+<span class="sd">        leaf.attrs.myattr = "str attr"    # set a string (native support)</span>
 <span class="sd">        leaf.attrs.myattr2 = 3            # set an integer (native support)</span>
 <span class="sd">        leaf.attrs.myattr3 = [3, (1, 2)]  # a generic object (Pickled)</span>
 <span class="sd">        attrib = leaf.attrs.myattr        # get the attribute ``myattr``</span>
@@ -268,7 +275,7 @@
 <span class="sd">    this::</span>
 
 <span class="sd">        for name in node._v_attrs._f_list():</span>
-<span class="sd">            print(&quot;name: %s, value: %s&quot; % (name, node._v_attrs[name]))</span>
+<span class="sd">            print(f"name: {name}, value: {node._v_attrs[name]}")</span>
 
 <span class="sd">    Use whatever idiom you prefer to access the attributes.</span>
 
@@ -298,39 +305,39 @@
 
 <span class="sd">        A list of attribute names with unimplemented native HDF5 types.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_getnode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">_get_node</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_v_node</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Node</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;:class:`Node` instance this attribute set is associated with.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">""":class:`Node` instance this attribute set is associated with."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_getnode</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">Node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create the basic structures to keep the attribute information.</span>
+<span class="w">        </span><span class="sd">"""Create the basic structures to keep the attribute information.</span>
 
-<span class="sd">        Reads all the HDF5 attributes (if any) on disk for the node &quot;node&quot;.</span>
+<span class="sd">        Reads all the HDF5 attributes (if any) on disk for the node "node".</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        node</span>
 <span class="sd">            The parent node</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Refuse to create an instance of an already closed node</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_isopen</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">ClosedNodeError</span><span class="p">(</span><span class="s2">&quot;the node for attribute set is closed&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">ClosedNodeError</span><span class="p">(</span><span class="s2">"the node for attribute set is closed"</span><span class="p">)</span>
 
         <span class="n">dict_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_new</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v__nodefile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_file</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v__nodepath&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_pathname</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v_attrnames&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_list_attr</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v__nodefile"</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_file</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v__nodepath"</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_pathname</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v_attrnames"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_list_attr</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
         <span class="c1"># The list of unimplemented attribute names</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v_unimplemented&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v_unimplemented"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># Get the file version format. This is an optimization</span>
         <span class="c1"># in order to avoid accessing it too much.</span>
@@ -339,14 +346,14 @@
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
             <span class="n">parsed_version</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">format_version</span> <span class="o">==</span> <span class="s2">&quot;unknown&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">format_version</span> <span class="o">==</span> <span class="s2">"unknown"</span><span class="p">:</span>
                 <span class="n">parsed_version</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">parsed_version</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">format_version</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">)))</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v__format_version&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">parsed_version</span>
+                <span class="n">parsed_version</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">format_version</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"."</span><span class="p">)))</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v__format_version"</span><span class="p">]</span> <span class="o">=</span> <span class="n">parsed_version</span>
         <span class="c1"># Split the attribute list in system and user lists</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v_attrnamessys&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v_attrnamesuser&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v_attrnamessys"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v_attrnamesuser"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">:</span>
             <span class="c1"># put the attributes on the local dictionary to allow</span>
             <span class="c1"># tab-completion</span>
@@ -362,39 +369,40 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnamesuser</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_update_node_location</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">node</span><span class="p">:</span> <span class="n">Node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Update the location information about the associated `node`.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Update the location information about the associated `node`."""</span>
         <span class="n">dict_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v__nodefile&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_file</span>
-        <span class="n">dict_</span><span class="p">[</span><span class="s2">&quot;_v__nodepath&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_pathname</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v__nodefile"</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_file</span>
+        <span class="n">dict_</span><span class="p">[</span><span class="s2">"_v__nodepath"</span><span class="p">]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">_v_pathname</span>
         <span class="c1"># hdf5extension operations:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_new</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
 
 <div class="viewcode-block" id="AttributeSet._f_list">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.attributeset.AttributeSet._f_list">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_f_list</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">attrset</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;all&quot;</span><span class="p">,</span> <span class="s2">&quot;sys&quot;</span><span class="p">,</span> <span class="s2">&quot;user&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;user&quot;</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">attrset</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"all"</span><span class="p">,</span> <span class="s2">"sys"</span><span class="p">,</span> <span class="s2">"user"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"user"</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get a list of attribute names.</span>
+<span class="w">        </span><span class="sd">"""Get a list of attribute names.</span>
 
 <span class="sd">        The attrset string selects the attribute set to be used.  A</span>
-<span class="sd">        &#39;user&#39; value returns only user attributes (this is the default).</span>
-<span class="sd">        A &#39;sys&#39; value returns only system attributes.  Finally, &#39;all&#39;</span>
+<span class="sd">        'user' value returns only user attributes (this is the default).</span>
+<span class="sd">        A 'sys' value returns only system attributes.  Finally, 'all'</span>
 <span class="sd">        returns both system and user attributes.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">&quot;user&quot;</span><span class="p">:</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">"user"</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnamesuser</span><span class="p">[:]</span>
-        <span class="k">elif</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">&quot;sys&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">"sys"</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnamessys</span><span class="p">[:]</span>
-        <span class="k">elif</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">&quot;all&quot;</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">[:]</span></div>
+        <span class="k">if</span> <span class="n">attrset</span> <span class="o">==</span> <span class="s2">"all"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">[:]</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid 'attrset' parameter: </span><span class="si">{</span><span class="n">attrset</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__dir__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Autocomplete only children named as valid python identifiers.</span>
+<span class="w">        </span><span class="sd">"""Autocomplete only children named as valid python identifiers.</span>
 
 <span class="sd">        Only PY3 supports this special method.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span>
             <span class="p">{</span>
                 <span class="n">c</span>
@@ -404,12 +412,12 @@
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the attribute named &quot;name&quot;.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Get the attribute named "name"."""</span>
         <span class="c1"># If attribute does not exist, raise AttributeError</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> does not exist &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;in node: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">!r}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Attribute </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> does not exist "</span>
+                <span class="sa">f</span><span class="s2">"in node: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">!r}</span><span class="s2">"</span>
             <span class="p">)</span>
 
         <span class="c1"># Read the attribute from disk. This is an optimization to read</span>
@@ -420,17 +428,20 @@
         <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_node</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
         <span class="c1"># Check whether the value is pickled</span>
-        <span class="c1"># Pickled values always seems to end with a &quot;.&quot;</span>
+        <span class="c1"># Pickled values always seems to end with a "."</span>
         <span class="n">maybe_pickled</span> <span class="o">=</span> <span class="p">(</span>
             <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)</span>  <span class="c1"># NumPy scalar?</span>
             <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">bytes_</span>  <span class="c1"># string type?</span>
             <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">itemsize</span> <span class="o">&gt;</span> <span class="mi">0</span>
-            <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;.&quot;</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">"."</span><span class="p">)</span>
         <span class="p">)</span>
+        <span class="n">allow_pickle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"ALLOW_PICKLE"</span><span class="p">]</span>
 
-        <span class="k">if</span> <span class="n">maybe_pickled</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="sa">b</span><span class="s2">&quot;0&quot;</span><span class="p">,</span> <span class="sa">b</span><span class="s2">&quot;0.&quot;</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">maybe_pickled</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span><span class="sa">b</span><span class="s2">"0"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"0."</span><span class="p">]:</span>
             <span class="c1"># Workaround for a bug in many versions of Python (starting</span>
             <span class="c1"># somewhere after Python 2.6.1).  See ticket #253.</span>
+            <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">elif</span> <span class="n">maybe_pickled</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">allow_pickle</span><span class="p">:</span>
             <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
         <span class="k">elif</span> <span class="p">(</span>
             <span class="n">maybe_pickled</span>
@@ -440,43 +451,59 @@
             <span class="c1"># This format was used during the first 1.2 releases, just</span>
             <span class="c1"># for string defaults.</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+                <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="n">allow_pickle</span><span class="p">)</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">retval</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># signal error avoiding exception</span>
         <span class="k">elif</span> <span class="p">(</span>
             <span class="n">maybe_pickled</span>
-            <span class="ow">and</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;FILTERS&quot;</span>
+            <span class="ow">and</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"FILTERS"</span>
             <span class="ow">and</span> <span class="n">format_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
             <span class="ow">and</span> <span class="n">format_version</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
         <span class="p">):</span>
-            <span class="c1"># This is a big hack, but we don&#39;t have other way to recognize</span>
+            <span class="c1"># This is a big hack, but we don't have other way to recognize</span>
             <span class="c1"># pickled filters of PyTables 1.x files.</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">_old_filters_re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">_new_filters_sub</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-            <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>  <span class="c1"># pass unpickling errors through</span>
+            <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span>
+                <span class="n">value</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="n">allow_pickle</span>
+            <span class="p">)</span>  <span class="c1"># pass unpickling errors through</span>
         <span class="k">elif</span> <span class="n">maybe_pickled</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+                <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">allow_pickle</span><span class="o">=</span><span class="n">allow_pickle</span><span class="p">)</span>
             <span class="c1"># except cPickle.UnpicklingError:</span>
             <span class="c1"># It seems that pickle may raise other errors than UnpicklingError</span>
-            <span class="c1"># Perhaps it would be better just an &quot;except:&quot; clause?</span>
+            <span class="c1"># Perhaps it would be better just an "except:" clause?</span>
             <span class="c1"># except (cPickle.UnpicklingError, ImportError):</span>
             <span class="c1"># Definitely (see SF bug #1254636)</span>
             <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
                 <span class="c1"># Object maybe pickled on python 2 and unpickled on python 3.</span>
-                <span class="c1"># encoding=&#39;bytes&#39; was added in python 3.4 to resolve this.</span>
-                <span class="c1"># However &#39;bytes&#39; mangles class attributes as they are</span>
-                <span class="c1"># unplicked as bytestrings. Hence try &#39;latin1&#39; first.</span>
+                <span class="c1"># encoding='bytes' was added in python 3.4 to resolve this.</span>
+                <span class="c1"># However 'bytes' mangles class attributes as they are</span>
+                <span class="c1"># unpickled as bytestrings. Hence try 'latin1' first.</span>
                 <span class="c1"># Ref: http://bugs.python.org/issue6784</span>
                 <span class="k">try</span><span class="p">:</span>
-                    <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;latin1&quot;</span><span class="p">)</span>
+                    <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span>
+                        <span class="n">value</span><span class="p">,</span>
+                        <span class="n">encoding</span><span class="o">=</span><span class="s2">"latin1"</span><span class="p">,</span>
+                        <span class="n">allow_pickle</span><span class="o">=</span><span class="n">allow_pickle</span><span class="p">,</span>
+                    <span class="p">)</span>
                 <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
                     <span class="k">try</span><span class="p">:</span>
-                        <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;bytes&quot;</span><span class="p">)</span>
+                        <span class="n">retval</span> <span class="o">=</span> <span class="n">pickle</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span>
+                            <span class="n">value</span><span class="p">,</span>
+                            <span class="n">encoding</span><span class="o">=</span><span class="s2">"bytes"</span><span class="p">,</span>
+                            <span class="n">allow_pickle</span><span class="o">=</span><span class="n">allow_pickle</span><span class="p">,</span>
+                        <span class="p">)</span>
+                    <span class="k">except</span> <span class="n">_UNPICKLE_FATAL_ERRORS</span><span class="p">:</span>
+                        <span class="k">raise</span>
                     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                         <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
+                <span class="k">except</span> <span class="n">_UNPICKLE_FATAL_ERRORS</span><span class="p">:</span>
+                    <span class="k">raise</span>
                 <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                     <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
+            <span class="k">except</span> <span class="n">_UNPICKLE_FATAL_ERRORS</span><span class="p">:</span>
+                <span class="k">raise</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="c1"># catch other unpickling errors:</span>
                 <span class="c1"># ivb (2005-09-07): It is too hard to tell</span>
@@ -489,20 +516,22 @@
                 <span class="c1"># explaining how the user can tell where the problem was.</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
             <span class="c1"># Additional check for allowing a workaround for #307</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">retval</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">retval</span> <span class="o">==</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">retval</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">retval</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">retval</span><span class="p">)[()]</span>
         <span class="k">elif</span> <span class="p">(</span>
-            <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;FILTERS&quot;</span>
+            <span class="n">name</span> <span class="o">==</span> <span class="s2">"FILTERS"</span>
             <span class="ow">and</span> <span class="n">format_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
             <span class="ow">and</span> <span class="n">format_version</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="n">Filters</span><span class="o">.</span><span class="n">_unpack</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">FiltersWarning</span><span class="p">(</span><span class="s2">&quot;Failed parsing FILTERS key&quot;</span><span class="p">))</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="n">FiltersWarning</span><span class="p">(</span><span class="s2">"Failed parsing FILTERS key"</span><span class="p">),</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span>
+                <span class="p">)</span>
                 <span class="n">retval</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;TITLE&quot;</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"TITLE"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
         <span class="k">elif</span> <span class="p">(</span>
             <span class="n">issysattrname</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
             <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">str</span><span class="p">))</span>
@@ -510,17 +539,21 @@
             <span class="ow">and</span> <span class="ow">not</span> <span class="n">_field_fill_re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="c1"># system attributes should always be str</span>
-            <span class="c1"># python 3, bytes and not &quot;FIELD_[0-9]+_FILL&quot;</span>
-            <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span>
+            <span class="c1"># python 3, bytes and not "FIELD_[0-9]+_FILL"</span>
+            <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">retval</span> <span class="o">=</span> <span class="n">value</span>
 
-        <span class="c1"># Put this value in local directory</span>
-        <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">retval</span>
+        <span class="c1"># Put this value in local directory.  The instance dictionary also</span>
+        <span class="c1"># holds the state of the attribute set itself (``_v__nodepath``,</span>
+        <span class="c1"># ``_v_attrnames``, ...), and attribute names come from the file, so</span>
+        <span class="c1"># a reserved name must not be cached there.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">isreservedname</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">retval</span>
         <span class="k">return</span> <span class="n">retval</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g__setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set a PyTables attribute.</span>
+<span class="w">        </span><span class="sd">"""Set a PyTables attribute.</span>
 
 <span class="sd">        Sets a (maybe new) PyTables attribute with the specified `name`</span>
 <span class="sd">        and `value`.  If the attribute already exists, it is simply</span>
@@ -528,19 +561,19 @@
 
 <span class="sd">        It does not log the change.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Save this attribute to disk</span>
         <span class="c1"># (overwriting an existing one if needed)</span>
         <span class="n">stvalue</span> <span class="o">=</span> <span class="n">value</span>
         <span class="k">if</span> <span class="n">issysattrname</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;EXTDIM&quot;</span><span class="p">,</span> <span class="s2">&quot;AUTO_INDEX&quot;</span><span class="p">,</span> <span class="s2">&quot;DIRTY&quot;</span><span class="p">,</span> <span class="s2">&quot;NODE_TYPE_VERSION&quot;</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"EXTDIM"</span><span class="p">,</span> <span class="s2">"AUTO_INDEX"</span><span class="p">,</span> <span class="s2">"DIRTY"</span><span class="p">,</span> <span class="s2">"NODE_TYPE_VERSION"</span><span class="p">]:</span>
                 <span class="n">stvalue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="n">stvalue</span><span class="p">[()]</span>
-            <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;NROWS&quot;</span><span class="p">:</span>
+            <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"NROWS"</span><span class="p">:</span>
                 <span class="n">stvalue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">SizeType</span><span class="p">)</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="n">stvalue</span><span class="p">[()]</span>
             <span class="k">elif</span> <span class="p">(</span>
-                <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;FILTERS&quot;</span>
+                <span class="n">name</span> <span class="o">==</span> <span class="s2">"FILTERS"</span>
                 <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__format_version</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
                 <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__format_version</span> <span class="o">&gt;=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="p">):</span>
@@ -560,7 +593,7 @@
         <span class="p">):</span>
             <span class="c1"># Additional check for allowing a workaround for #307</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">stvalue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+                <span class="n">stvalue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">stvalue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">stvalue</span><span class="p">[()]</span>
@@ -568,8 +601,10 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_setattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_node</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">stvalue</span><span class="p">)</span>
 
         <span class="c1"># New attribute or value. Introduce it into the local</span>
-        <span class="c1"># directory</span>
-        <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="c1"># directory, unless the name is reserved (``_g_copy()`` forwards</span>
+        <span class="c1"># names read from a file here, bypassing ``__setattr__()``)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">isreservedname</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 
         <span class="c1"># Finally, add this attribute to the list if not present</span>
         <span class="n">attrnames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span>
@@ -586,7 +621,7 @@
                 <span class="n">attrnamesuser</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set a PyTables attribute.</span>
+<span class="w">        </span><span class="sd">"""Set a PyTables attribute.</span>
 
 <span class="sd">        Sets a (maybe new) PyTables attribute with the specified `name`</span>
 <span class="sd">        and `value`.  If the attribute already exists, it is simply</span>
@@ -598,7 +633,7 @@
 <span class="sd">        `PerformanceWarning` is issued when the recommended maximum</span>
 <span class="sd">        number of attributes in a node is going to be exceeded.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">nodefile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span>
         <span class="n">attrnames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span>
 
@@ -608,14 +643,15 @@
         <span class="n">nodefile</span><span class="o">.</span><span class="n">_check_writable</span><span class="p">()</span>
 
         <span class="c1"># Check if there are too many attributes.</span>
-        <span class="n">max_node_attrs</span> <span class="o">=</span> <span class="n">nodefile</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;MAX_NODE_ATTRS&quot;</span><span class="p">]</span>
+        <span class="n">max_node_attrs</span> <span class="o">=</span> <span class="n">nodefile</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"MAX_NODE_ATTRS"</span><span class="p">]</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">attrnames</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">max_node_attrs</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-<span class="w">                </span><span class="sd">&quot;&quot;&quot;\</span>
-<span class="sd">node ``%s`` is exceeding the recommended maximum number of attributes (%d);\</span>
-<span class="sd">be ready to see PyTables asking for *lots* of memory and possibly slow I/O&quot;&quot;&quot;</span>
-                <span class="o">%</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">,</span> <span class="n">max_node_attrs</span><span class="p">),</span>
+                <span class="sa">f</span><span class="s2">"node ``</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">}</span><span class="s2">`` is exceeding the recommended "</span>
+                <span class="sa">f</span><span class="s2">"maximum number of attributes (</span><span class="si">{</span><span class="n">max_node_attrs</span><span class="si">}</span><span class="s2">); "</span>
+                <span class="s2">"be ready to see PyTables asking for *lots* of memory and "</span>
+                <span class="s2">"possibly slow I/O"</span><span class="p">,</span>
                 <span class="n">PerformanceWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
             <span class="p">)</span>
 
         <span class="n">undo_enabled</span> <span class="o">=</span> <span class="n">nodefile</span><span class="o">.</span><span class="n">is_undo_enabled</span><span class="p">()</span>
@@ -631,23 +667,23 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_g_log_add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_log_add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="s2">&quot;ADDATTR&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="s2">"ADDATTR"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_del_and_log</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">nodefile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span>
         <span class="n">node_pathname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span>
         <span class="c1"># Log *before* moving to use the right shadow name.</span>
-        <span class="n">nodefile</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="s2">&quot;DELATTR&quot;</span><span class="p">,</span> <span class="n">node_pathname</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+        <span class="n">nodefile</span><span class="o">.</span><span class="n">_log</span><span class="p">(</span><span class="s2">"DELATTR"</span><span class="p">,</span> <span class="n">node_pathname</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
         <span class="n">attr_to_shadow</span><span class="p">(</span><span class="n">nodefile</span><span class="p">,</span> <span class="n">node_pathname</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g__delattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Delete a PyTables attribute.</span>
+<span class="w">        </span><span class="sd">"""Delete a PyTables attribute.</span>
 
 <span class="sd">        Deletes the specified existing PyTables attribute.</span>
 
 <span class="sd">        It does not log the change.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Delete the attribute from disk</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_remove</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_node</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
 
@@ -660,23 +696,24 @@
 
         <span class="c1"># Delete the attribute from the local directory</span>
         <span class="c1"># closes (#1049285)</span>
-        <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">isreservedname</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__delattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Delete a PyTables attribute.</span>
+<span class="w">        </span><span class="sd">"""Delete a PyTables attribute.</span>
 
 <span class="sd">        Deletes the specified existing PyTables attribute from the</span>
 <span class="sd">        attribute set.  If a nonexistent or system attribute is</span>
 <span class="sd">        specified, an ``AttributeError`` is raised.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">nodefile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodefile</span>
 
         <span class="c1"># Check if attribute exists</span>
         <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
-                <span class="s2">&quot;Attribute (&#39;</span><span class="si">%s</span><span class="s2">&#39;) does not exist in node &#39;</span><span class="si">%s</span><span class="s2">&#39;&quot;</span>
-                <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">)</span>
+                <span class="sa">f</span><span class="s2">"Attribute ('</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">') does not exist in "</span>
+                <span class="sa">f</span><span class="s2">"node '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">}</span><span class="s2">'"</span>
             <span class="p">)</span>
 
         <span class="n">nodefile</span><span class="o">.</span><span class="n">_check_writable</span><span class="p">()</span>
@@ -688,47 +725,47 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">_g__delattr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Implement a dictionary like interface for `__getattr__()`.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Implement a dictionary like interface for `__getattr__()`."""</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__getattr__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+        <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
             <span class="c1"># Capture the AttributeError and re-raise a KeyError one</span>
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
-                <span class="s2">&quot;Attribute (&#39;</span><span class="si">%s</span><span class="s2">&#39;) does not exist in node &#39;</span><span class="si">%s</span><span class="s2">&#39;&quot;</span>
-                <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">)</span>
-            <span class="p">)</span>
+                <span class="sa">f</span><span class="s2">"Attribute ('</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">') does not exist in "</span>
+                <span class="sa">f</span><span class="s2">"node '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Implement a dictionary like interface for `__setattr__()`.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Implement a dictionary like interface for `__setattr__()`."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__delitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Implement a dictionary like interface for `__delattr__()`.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Implement a dictionary like interface for `__delattr__()`."""</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="fm">__delattr__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+        <span class="k">except</span> <span class="ne">AttributeError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
             <span class="c1"># Capture the AttributeError and re-raise a KeyError one</span>
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
-                <span class="s2">&quot;Attribute (&#39;</span><span class="si">%s</span><span class="s2">&#39;) does not exist in node &#39;</span><span class="si">%s</span><span class="s2">&#39;&quot;</span>
-                <span class="o">%</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="p">)</span>
-            <span class="p">)</span>
+                <span class="sa">f</span><span class="s2">"Attribute ('</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">') does not exist in "</span>
+                <span class="sa">f</span><span class="s2">"node '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span><span class="si">}</span><span class="s2">'"</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
 <div class="viewcode-block" id="AttributeSet.__contains__">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.attributeset.AttributeSet.__contains__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__contains__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if the set contains an attribute with the specified name.</span>
+<span class="w">        </span><span class="sd">"""Return True if the set contains an attribute with the specified name.</span>
 
 <span class="sd">        A true value is returned if the attribute set has an attribute</span>
 <span class="sd">        with the given name, false otherwise.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span></div>
 
 
 <div class="viewcode-block" id="AttributeSet._f_rename">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.attributeset.AttributeSet._f_rename">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_f_rename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">oldattrname</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">newattrname</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Rename an attribute from oldattrname to newattrname.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Rename an attribute from oldattrname to newattrname."""</span>
         <span class="k">if</span> <span class="n">oldattrname</span> <span class="o">==</span> <span class="n">newattrname</span><span class="p">:</span>
             <span class="c1"># Do nothing</span>
             <span class="k">return</span>
@@ -749,7 +786,7 @@
         <span class="n">set_attr</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">copyclass</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Copy set attributes.</span>
+<span class="w">        </span><span class="sd">"""Copy set attributes.</span>
 
 <span class="sd">        Copies all user and allowed system PyTables attributes to the</span>
 <span class="sd">        given attribute set, replacing the existing ones.</span>
@@ -767,24 +804,27 @@
 <span class="sd">        .. versionchanged:: 3.0</span>
 <span class="sd">           The *copyClass* parameter has been renamed into *copyclass*.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">copysysattrs</span> <span class="o">=</span> <span class="n">newset</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;PYTABLES_SYS_ATTRS&quot;</span><span class="p">]</span>
+<span class="sd">        """</span>
+        <span class="n">copysysattrs</span> <span class="o">=</span> <span class="n">newset</span><span class="o">.</span><span class="n">_v__nodefile</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"PYTABLES_SYS_ATTRS"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">set_attr</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">set_attr</span> <span class="o">=</span> <span class="n">newset</span><span class="o">.</span><span class="n">_g__setattr</span>
 
         <span class="k">for</span> <span class="n">attrname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnamesuser</span><span class="p">:</span>
-            <span class="c1"># Do not copy the unimplemented attributes.</span>
-            <span class="k">if</span> <span class="n">attrname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_unimplemented</span><span class="p">:</span>
-                <span class="n">set_attr</span><span class="p">(</span><span class="n">attrname</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrname</span><span class="p">))</span>
+            <span class="c1"># Do not copy the unimplemented attributes, nor the ones whose</span>
+            <span class="c1"># name is reserved: for those ``getattr()`` returns the state of</span>
+            <span class="c1"># this set instead of the value stored in the file.</span>
+            <span class="k">if</span> <span class="n">attrname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_unimplemented</span> <span class="ow">or</span> <span class="n">isreservedname</span><span class="p">(</span><span class="n">attrname</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="n">set_attr</span><span class="p">(</span><span class="n">attrname</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrname</span><span class="p">))</span>
         <span class="c1"># Copy the system attributes that we are allowed to.</span>
         <span class="k">if</span> <span class="n">copysysattrs</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">attrname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnamessys</span><span class="p">:</span>
                 <span class="k">if</span> <span class="p">(</span>
                     <span class="p">(</span><span class="n">attrname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">SYS_ATTRS_NOTTOBECOPIED</span><span class="p">)</span>
                     <span class="c1"># Do not copy the FIELD_ attributes in tables as this can</span>
-                    <span class="c1"># be really *slow* (don&#39;t know exactly the reason).</span>
+                    <span class="c1"># be really *slow* (don't know exactly the reason).</span>
                     <span class="c1"># See #304.</span>
-                    <span class="ow">and</span> <span class="ow">not</span> <span class="n">attrname</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;FIELD_&quot;</span><span class="p">)</span>
+                    <span class="ow">and</span> <span class="ow">not</span> <span class="n">attrname</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"FIELD_"</span><span class="p">)</span>
                 <span class="p">):</span>
                     <span class="n">set_attr</span><span class="p">(</span><span class="n">attrname</span><span class="p">,</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attrname</span><span class="p">))</span>
             <span class="c1"># Copy CLASS and VERSION attributes if requested</span>
@@ -796,18 +836,18 @@
 <div class="viewcode-block" id="AttributeSet._f_copy">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.attributeset.AttributeSet._f_copy">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_f_copy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="n">Node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Copy attributes to the where node.</span>
+<span class="w">        </span><span class="sd">"""Copy attributes to the where node.</span>
 
 <span class="sd">        Copies all user and certain system attributes to the given where</span>
 <span class="sd">        node (a Node instance - see :ref:`NodeClassDescr`), replacing</span>
 <span class="sd">        the existing ones.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># AttributeSet must be defined in order to define a Node.</span>
         <span class="c1"># However, we need to know Node here.</span>
         <span class="c1"># Using class_name_dict avoids a circular import.</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">class_name_dict</span><span class="p">[</span><span class="s2">&quot;Node&quot;</span><span class="p">]):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;destination object is not a node: </span><span class="si">{</span><span class="n">where</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">class_name_dict</span><span class="p">[</span><span class="s2">"Node"</span><span class="p">]):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"destination object is not a node: </span><span class="si">{</span><span class="n">where</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_copy</span><span class="p">(</span><span class="n">where</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">,</span> <span class="n">where</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">)</span></div>
 
 
@@ -817,29 +857,28 @@
         <span class="k">pass</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the string representation for the object.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Return the string representation for the object."""</span>
         <span class="c1"># The pathname</span>
         <span class="n">pathname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v__nodepath</span>
         <span class="c1"># Get this class name</span>
         <span class="n">classname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
         <span class="c1"># The attribute names</span>
         <span class="n">attrnumber</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">pathname</span><span class="si">}</span><span class="s2">._v_attrs (</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">attrnumber</span><span class="si">}</span><span class="s2"> attributes&quot;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pathname</span><span class="si">}</span><span class="s2">._v_attrs (</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">), </span><span class="si">{</span><span class="n">attrnumber</span><span class="si">}</span><span class="s2"> attributes"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Detailed string representation for this object.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Detailed string representation for this object."""</span>
         <span class="c1"># print additional info only if there are attributes to show</span>
         <span class="n">attrnames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_attrnames</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">attrnames</span><span class="p">:</span>
-            <span class="n">rep</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2"> := </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">attr</span><span class="p">)</span><span class="si">!r}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">attrnames</span><span class="p">]</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="si">!s}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">   [&quot;</span> <span class="o">+</span> <span class="s2">&quot;,</span><span class="se">\n</span><span class="s2">    &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rep</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;]&quot;</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
+            <span class="n">rep</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">attr</span><span class="si">}</span><span class="s2"> := </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">attr</span><span class="p">)</span><span class="si">!r}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">attrnames</span><span class="p">]</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="si">!s}</span><span class="s2">:</span><span class="se">\n</span><span class="s2">   ["</span> <span class="o">+</span> <span class="s2">",</span><span class="se">\n</span><span class="s2">    "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rep</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"]"</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
 
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">NotLoggedAttributeSet</span><span class="p">(</span><span class="n">AttributeSet</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Attribut set without automatic logging.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Attribute set without automatic logging."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_log_add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">pass</span>
@@ -855,7 +894,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

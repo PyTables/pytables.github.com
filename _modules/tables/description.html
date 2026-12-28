@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.description &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.description &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.description</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,14 +92,14 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.description</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Classes for describing columns for ``Table`` objects.&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Classes for describing columns for ``Table`` objects."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Generator</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
@@ -106,18 +107,50 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">atom</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_name_validity</span>
 
-<span class="n">__docformat__</span> <span class="o">=</span> <span class="s2">&quot;reStructuredText&quot;</span>
-<span class="sd">&quot;&quot;&quot;The format of documentation strings in this module.&quot;&quot;&quot;</span>
+<span class="n">__docformat__</span> <span class="o">=</span> <span class="s2">"reStructuredText"</span>
+<span class="sd">"""The format of documentation strings in this module."""</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"BoolCol"</span><span class="p">,</span>
+    <span class="s2">"Col"</span><span class="p">,</span>
+    <span class="s2">"Complex32Col"</span><span class="p">,</span>
+    <span class="s2">"Complex64Col"</span><span class="p">,</span>
+    <span class="s2">"Complex128Col"</span><span class="p">,</span>
+    <span class="s2">"ComplexCol"</span><span class="p">,</span>
+    <span class="s2">"Description"</span><span class="p">,</span>
+    <span class="s2">"EnumCol"</span><span class="p">,</span>
+    <span class="s2">"Float32Col"</span><span class="p">,</span>
+    <span class="s2">"Float64Col"</span><span class="p">,</span>
+    <span class="s2">"FloatCol"</span><span class="p">,</span>
+    <span class="s2">"Int8Col"</span><span class="p">,</span>
+    <span class="s2">"Int16Col"</span><span class="p">,</span>
+    <span class="s2">"Int32Col"</span><span class="p">,</span>
+    <span class="s2">"Int64Col"</span><span class="p">,</span>
+    <span class="s2">"IntCol"</span><span class="p">,</span>
+    <span class="s2">"IsDescription"</span><span class="p">,</span>
+    <span class="s2">"StringCol"</span><span class="p">,</span>
+    <span class="s2">"Time32Col"</span><span class="p">,</span>
+    <span class="s2">"Time64Col"</span><span class="p">,</span>
+    <span class="s2">"TimeCol"</span><span class="p">,</span>
+    <span class="s2">"UInt8Col"</span><span class="p">,</span>
+    <span class="s2">"UInt16Col"</span><span class="p">,</span>
+    <span class="s2">"UInt32Col"</span><span class="p">,</span>
+    <span class="s2">"UInt64Col"</span><span class="p">,</span>
+    <span class="s2">"UIntCol"</span><span class="p">,</span>
+    <span class="s2">"descr_from_dtype"</span><span class="p">,</span>
+    <span class="s2">"dtype_from_descr"</span><span class="p">,</span>
+    <span class="s2">"same_position"</span><span class="p">,</span>
+<span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">same_position</span><span class="p">(</span>
     <span class="n">oldmethod</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Col</span><span class="p">,</span> <span class="n">Col</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Col</span><span class="p">,</span> <span class="n">Col</span><span class="p">],</span> <span class="nb">bool</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decorate `oldmethod` to also compare the `_v_pos` attribute.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Decorate `oldmethod` to also compare the `_v_pos` attribute."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">newmethod</span><span class="p">(</span><span class="bp">self</span><span class="p">:</span> <span class="n">Col</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Col</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">other</span><span class="o">.</span><span class="n">_v_pos</span>
+            <span class="n">_</span> <span class="o">=</span> <span class="n">other</span><span class="o">.</span><span class="n">_v_pos</span>
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">False</span>  <span class="c1"># not a column definition</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_pos</span> <span class="o">==</span> <span class="n">other</span><span class="o">.</span><span class="n">_v_pos</span> <span class="ow">and</span> <span class="n">oldmethod</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>
@@ -127,10 +160,14 @@
     <span class="k">return</span> <span class="n">newmethod</span>
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">_ColClassesRegistry</span><span class="p">(</span><span class="nb">dict</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+
 <div class="viewcode-block" id="Col">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.Col">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Col</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="p">,</span> <span class="n">metaclass</span><span class="o">=</span><span class="nb">type</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Defines a non-nested column.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Col</span><span class="p">(</span><span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Defines a non-nested column.</span>
 
 <span class="sd">    Col instances are used as a means to declare the different properties of a</span>
 <span class="sd">    non-nested column in a table or nested column.  Col classes are descendants</span>
@@ -171,17 +208,17 @@
 <span class="sd">        Attribute metadata stored in the column (see</span>
 <span class="sd">        :ref:`AttributeSetClassDescr`).</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="c1"># filled as column classes are created</span>
-    <span class="n">_class_from_prefix</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Col</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Maps column prefixes to column classes.&quot;&quot;&quot;</span>
+    <span class="n">_class_from_prefix</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">type</span><span class="p">[</span><span class="n">Col</span><span class="p">]]</span> <span class="o">=</span> <span class="n">_ColClassesRegistry</span><span class="p">()</span>
+<span class="w">    </span><span class="sd">"""Maps column prefixes to column classes."""</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">prefix</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the column class prefix.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Return the column class prefix."""</span>
         <span class="n">cname</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__name__</span>
-        <span class="k">return</span> <span class="n">cname</span><span class="p">[:</span> <span class="n">cname</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">&quot;Col&quot;</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">cname</span><span class="p">[:</span> <span class="n">cname</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"Col"</span><span class="p">)]</span>
 
 <div class="viewcode-block" id="Col.from_atom">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.Col.from_atom">[docs]</a>
@@ -192,12 +229,16 @@
         <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a Col definition from a PyTables atom.</span>
+<span class="w">        </span><span class="sd">"""Create a Col definition from a PyTables atom.</span>
 
 <span class="sd">        An optional position may be specified as the pos argument.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">prefix</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">prefix</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">prefix</span> <span class="o">==</span> <span class="s2">"DateTime64"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                <span class="s2">"datetime64 columns are not supported yet, sorry"</span>
+            <span class="p">)</span>
         <span class="n">kwargs</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">_get_init_args</span><span class="p">()</span>
         <span class="n">colclass</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_class_from_prefix</span><span class="p">[</span><span class="n">prefix</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">colclass</span><span class="p">(</span><span class="n">pos</span><span class="o">=</span><span class="n">pos</span><span class="p">,</span> <span class="n">_offset</span><span class="o">=</span><span class="n">_offset</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
@@ -211,14 +252,14 @@
         <span class="n">dflt</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a `Col` definition from a NumPy scalar type `sctype`.</span>
+<span class="w">        </span><span class="sd">"""Create a `Col` definition from a NumPy scalar type `sctype`.</span>
 
 <span class="sd">        Optional shape, default value and position may be specified as</span>
 <span class="sd">        the `shape`, `dflt` and `pos` arguments, respectively.</span>
 <span class="sd">        Information in the `sctype` not represented in a `Col` is</span>
 <span class="sd">        ignored.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">newatom</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="o">.</span><span class="n">from_sctype</span><span class="p">(</span><span class="n">sctype</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">dflt</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_atom</span><span class="p">(</span><span class="n">newatom</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="n">pos</span><span class="p">)</span>
 
@@ -230,7 +271,7 @@
         <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">_offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a `Col` definition from a NumPy `dtype`.</span>
+<span class="w">        </span><span class="sd">"""Create a `Col` definition from a NumPy `dtype`.</span>
 
 <span class="sd">        Optional default value and position may be specified as the</span>
 <span class="sd">        `dflt` and `pos` arguments, respectively.  The `dtype` must have</span>
@@ -238,7 +279,7 @@
 <span class="sd">        system.  Information in the `dtype` not represented in a `Col`</span>
 <span class="sd">        is ignored.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">newatom</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="o">.</span><span class="n">from_dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">dflt</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_atom</span><span class="p">(</span><span class="n">newatom</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="n">pos</span><span class="p">,</span> <span class="n">_offset</span><span class="o">=</span><span class="n">_offset</span><span class="p">)</span>
 
@@ -250,12 +291,12 @@
         <span class="n">dflt</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a `Col` definition from a PyTables `type`.</span>
+<span class="w">        </span><span class="sd">"""Create a `Col` definition from a PyTables `type`.</span>
 
 <span class="sd">        Optional shape, default value and position may be specified as</span>
 <span class="sd">        the `shape`, `dflt` and `pos` arguments, respectively.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">newatom</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="o">.</span><span class="n">from_type</span><span class="p">(</span><span class="n">type_</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">dflt</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_atom</span><span class="p">(</span><span class="n">newatom</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="n">pos</span><span class="p">)</span>
 
@@ -268,28 +309,28 @@
         <span class="n">dflt</span><span class="p">:</span> <span class="n">Any</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">pos</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create a `Col` definition from a PyTables `kind`.</span>
+<span class="w">        </span><span class="sd">"""Create a `Col` definition from a PyTables `kind`.</span>
 
 <span class="sd">        Optional item size, shape, default value and position may be</span>
 <span class="sd">        specified as the `itemsize`, `shape`, `dflt` and `pos`</span>
 <span class="sd">        arguments, respectively.  Bear in mind that not all columns</span>
 <span class="sd">        support a default item size.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">newatom</span> <span class="o">=</span> <span class="n">atom</span><span class="o">.</span><span class="n">Atom</span><span class="o">.</span><span class="n">from_kind</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">itemsize</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">dflt</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_atom</span><span class="p">(</span><span class="n">newatom</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="n">pos</span><span class="p">)</span>
 
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_subclass_from_prefix</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">Col</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get a column subclass for the given `prefix`.&quot;&quot;&quot;</span>
-        <span class="n">cname</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2">Col&quot;</span> <span class="o">%</span> <span class="n">prefix</span>
+<span class="w">        </span><span class="sd">"""Get a column subclass for the given `prefix`."""</span>
+        <span class="n">cname</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">Col"</span>
         <span class="n">class_from_prefix</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_class_from_prefix</span>
         <span class="k">if</span> <span class="n">cname</span> <span class="ow">in</span> <span class="n">class_from_prefix</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">class_from_prefix</span><span class="p">[</span><span class="n">cname</span><span class="p">]</span>
-        <span class="n">atombase</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">%s</span><span class="s2">Atom&quot;</span> <span class="o">%</span> <span class="n">prefix</span><span class="p">)</span>
+        <span class="n">atombase</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s2">Atom"</span><span class="p">)</span>
 
         <span class="k">class</span><span class="w"> </span><span class="nc">NewCol</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">atombase</span><span class="p">):</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;Defines a non-nested column of a particular type.</span>
+<span class="w">            </span><span class="sd">"""Defines a non-nested column of a particular type.</span>
 
 <span class="sd">            The constructor accepts the same arguments as the equivalent</span>
 <span class="sd">            `Atom` class, plus an additional ``pos`` argument for</span>
@@ -298,17 +339,17 @@
 <span class="sd">            similar to `table.attrs`, which is assigned to the `_v_col_attrs`</span>
 <span class="sd">            attribute.</span>
 
-<span class="sd">            &quot;&quot;&quot;</span>
+<span class="sd">            """</span>
 
             <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">pos</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;pos&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-                <span class="n">col_attrs</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;attrs&quot;</span><span class="p">,</span> <span class="p">{})</span>
-                <span class="n">offset</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;_offset&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">pos</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"pos"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">col_attrs</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"attrs"</span><span class="p">,</span> <span class="p">{})</span>
+                <span class="n">offset</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"_offset"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
                 <span class="n">class_from_prefix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_class_from_prefix</span>
                 <span class="n">atombase</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
                 <span class="c1"># The constructor of an abstract atom may have changed</span>
                 <span class="c1"># the class of `self` to something different of `NewCol`</span>
-                <span class="c1"># and `atombase` (that&#39;s why the prefix map is saved).</span>
+                <span class="c1"># and `atombase` (that's why the prefix map is saved).</span>
                 <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">NewCol</span><span class="p">:</span>
                     <span class="n">colclass</span> <span class="o">=</span> <span class="n">class_from_prefix</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">prefix</span><span class="p">()]</span>
                     <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span> <span class="o">=</span> <span class="n">colclass</span>
@@ -319,12 +360,7 @@
             <span class="fm">__eq__</span> <span class="o">=</span> <span class="n">same_position</span><span class="p">(</span><span class="n">atombase</span><span class="o">.</span><span class="fm">__eq__</span><span class="p">)</span>
             <span class="n">_is_equal_to_atom</span> <span class="o">=</span> <span class="n">same_position</span><span class="p">(</span><span class="n">atombase</span><span class="o">.</span><span class="n">_is_equal_to_atom</span><span class="p">)</span>
 
-            <span class="c1"># XXX: API incompatible change for PyTables 3 line</span>
-            <span class="c1"># Overriding __eq__ blocks inheritance of __hash__ in 3.x</span>
-            <span class="c1"># def __hash__(self):</span>
-            <span class="c1">#    return hash((self._v_pos, self.atombase))</span>
-
-            <span class="k">if</span> <span class="n">prefix</span> <span class="o">==</span> <span class="s2">&quot;Enum&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">prefix</span> <span class="o">==</span> <span class="s2">"Enum"</span><span class="p">:</span>
                 <span class="n">_is_equal_to_enumatom</span> <span class="o">=</span> <span class="n">same_position</span><span class="p">(</span>
                     <span class="n">atombase</span><span class="o">.</span><span class="n">_is_equal_to_enumatom</span>
                 <span class="p">)</span>
@@ -337,31 +373,49 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
         <span class="c1"># Reuse the atom representation.</span>
         <span class="n">atomrepr</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__repr__</span><span class="p">()</span>
-        <span class="n">lpar</span> <span class="o">=</span> <span class="n">atomrepr</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">&quot;(&quot;</span><span class="p">)</span>
-        <span class="n">rpar</span> <span class="o">=</span> <span class="n">atomrepr</span><span class="o">.</span><span class="n">rindex</span><span class="p">(</span><span class="s2">&quot;)&quot;</span><span class="p">)</span>
+        <span class="n">lpar</span> <span class="o">=</span> <span class="n">atomrepr</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s2">"("</span><span class="p">)</span>
+        <span class="n">rpar</span> <span class="o">=</span> <span class="n">atomrepr</span><span class="o">.</span><span class="n">rindex</span><span class="p">(</span><span class="s2">")"</span><span class="p">)</span>
         <span class="n">atomargs</span> <span class="o">=</span> <span class="n">atomrepr</span><span class="p">[</span><span class="n">lpar</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">rpar</span><span class="p">]</span>
         <span class="n">classname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_col_attrs</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">atomargs</span><span class="si">}</span><span class="s2">, pos=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pos</span><span class="si">}</span><span class="s2">&quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;, attrs=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_col_attrs</span><span class="si">}</span><span class="s2">)&quot;</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">atomargs</span><span class="si">}</span><span class="s2">, pos=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pos</span><span class="si">}</span><span class="s2">"</span>
+                <span class="sa">f</span><span class="s2">", attrs=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_col_attrs</span><span class="si">}</span><span class="s2">)"</span>
             <span class="p">)</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">atomargs</span><span class="si">}</span><span class="s2">, pos=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pos</span><span class="si">}</span><span class="s2">)&quot;</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">classname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">atomargs</span><span class="si">}</span><span class="s2">, pos=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pos</span><span class="si">}</span><span class="s2">)"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_get_init_args</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get a dictionary of instance constructor arguments.&quot;&quot;&quot;</span>
-        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="n">arg</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;shape&quot;</span><span class="p">,</span> <span class="s2">&quot;dflt&quot;</span><span class="p">)}</span>
-        <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;pos&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;_v_pos&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">kwargs</span></div>
+<span class="w">        </span><span class="sd">"""Get a dictionary of instance constructor arguments."""</span>
+        <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="n">arg</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arg</span><span class="p">)</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"shape"</span><span class="p">,</span> <span class="s2">"dflt"</span><span class="p">)}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"complex"</span><span class="p">,</span> <span class="s2">"string"</span><span class="p">):</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"itemsize"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">itemsize</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"enum"</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">enum</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">enum</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_defname</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="p">[</span><span class="s2">"pos"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_v_pos"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_v_col_attrs"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"attrs"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_col_attrs</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">kwargs</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">__reduce__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+        <span class="c1"># Column classes are created dynamically (see `_subclass_from_prefix`),</span>
+        <span class="c1"># so they can not be pickled by reference: rebuild the instance from</span>
+        <span class="c1"># its prefix instead.</span>
+        <span class="k">return</span> <span class="n">_empty_col</span><span class="p">,</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">prefix</span><span class="p">(),),</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_empty_col</span><span class="p">(</span><span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Col</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Create an uninitialized column of the class registered for `prefix`."""</span>
+    <span class="n">colclass</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_class_from_prefix</span><span class="p">[</span><span class="n">prefix</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">colclass</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="n">colclass</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_generate_col_classes</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="nb">type</span><span class="p">[</span><span class="n">Col</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate all column classes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Generate all column classes."""</span>
     <span class="c1"># Abstract classes are not in the class map.</span>
-    <span class="n">cprefixes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Int&quot;</span><span class="p">,</span> <span class="s2">&quot;UInt&quot;</span><span class="p">,</span> <span class="s2">&quot;Float&quot;</span><span class="p">,</span> <span class="s2">&quot;Time&quot;</span><span class="p">]</span>
-    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">kdata</span> <span class="ow">in</span> <span class="n">atom</span><span class="o">.</span><span class="n">atom_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">kdata</span><span class="p">,</span> <span class="s2">&quot;kind&quot;</span><span class="p">):</span>  <span class="c1"># atom class: non-fixed item size</span>
+    <span class="n">cprefixes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Int"</span><span class="p">,</span> <span class="s2">"UInt"</span><span class="p">,</span> <span class="s2">"Float"</span><span class="p">,</span> <span class="s2">"Time"</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">kdata</span> <span class="ow">in</span> <span class="n">atom</span><span class="o">.</span><span class="n">atom_map</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">kdata</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">):</span>  <span class="c1"># atom class: non-fixed item size</span>
             <span class="n">atomclass</span> <span class="o">=</span> <span class="n">kdata</span>
             <span class="n">cprefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">atomclass</span><span class="o">.</span><span class="n">prefix</span><span class="p">())</span>
         <span class="k">else</span><span class="p">:</span>  <span class="c1"># dictionary: fixed item size</span>
@@ -370,11 +424,11 @@
 
     <span class="c1"># Bottom-level complex classes are not in the type map, of course.</span>
     <span class="c1"># We still want the user to get the compatibility warning, though.</span>
-    <span class="n">cprefixes</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">&quot;Complex32&quot;</span><span class="p">,</span> <span class="s2">&quot;Complex64&quot;</span><span class="p">,</span> <span class="s2">&quot;Complex128&quot;</span><span class="p">])</span>
-    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Complex192Atom&quot;</span><span class="p">):</span>
-        <span class="n">cprefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;Complex192&quot;</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Complex256Atom&quot;</span><span class="p">):</span>
-        <span class="n">cprefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;Complex256&quot;</span><span class="p">)</span>
+    <span class="n">cprefixes</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"Complex32"</span><span class="p">,</span> <span class="s2">"Complex64"</span><span class="p">,</span> <span class="s2">"Complex128"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Complex192Atom"</span><span class="p">):</span>
+        <span class="n">cprefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Complex192"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Complex256Atom"</span><span class="p">):</span>
+        <span class="n">cprefixes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Complex256"</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">cprefix</span> <span class="ow">in</span> <span class="n">cprefixes</span><span class="p">:</span>
         <span class="n">newclass</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="n">cprefix</span><span class="p">)</span>
@@ -383,45 +437,50 @@
 
 <span class="c1"># Create all column classes.</span>
 <span class="c1"># for _newclass in _generate_col_classes():</span>
-<span class="c1">#     exec(&#39;%s = _newclass&#39; % _newclass.__name__)</span>
+<span class="c1">#     exec(f"{_newclass.__name__} = _newclass")</span>
 <span class="c1"># del _newclass</span>
 
-<span class="n">StringCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;String&quot;</span><span class="p">)</span>
-<span class="n">BoolCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Bool&quot;</span><span class="p">)</span>
-<span class="n">EnumCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Enum&quot;</span><span class="p">)</span>
-<span class="n">IntCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Int&quot;</span><span class="p">)</span>
-<span class="n">Int8Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Int8&quot;</span><span class="p">)</span>
-<span class="n">Int16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Int16&quot;</span><span class="p">)</span>
-<span class="n">Int32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Int32&quot;</span><span class="p">)</span>
-<span class="n">Int64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Int64&quot;</span><span class="p">)</span>
-<span class="n">UIntCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;UInt&quot;</span><span class="p">)</span>
-<span class="n">UInt8Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;UInt8&quot;</span><span class="p">)</span>
-<span class="n">UInt16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;UInt16&quot;</span><span class="p">)</span>
-<span class="n">UInt32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;UInt32&quot;</span><span class="p">)</span>
-<span class="n">UInt64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;UInt64&quot;</span><span class="p">)</span>
+<span class="n">StringCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"String"</span><span class="p">)</span>
+<span class="n">BoolCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Bool"</span><span class="p">)</span>
+<span class="n">EnumCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Enum"</span><span class="p">)</span>
+<span class="n">IntCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Int"</span><span class="p">)</span>
+<span class="n">Int8Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Int8"</span><span class="p">)</span>
+<span class="n">Int16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Int16"</span><span class="p">)</span>
+<span class="n">Int32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Int32"</span><span class="p">)</span>
+<span class="n">Int64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Int64"</span><span class="p">)</span>
+<span class="n">UIntCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"UInt"</span><span class="p">)</span>
+<span class="n">UInt8Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"UInt8"</span><span class="p">)</span>
+<span class="n">UInt16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"UInt16"</span><span class="p">)</span>
+<span class="n">UInt32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"UInt32"</span><span class="p">)</span>
+<span class="n">UInt64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"UInt64"</span><span class="p">)</span>
 
-<span class="n">FloatCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Float16Atom&quot;</span><span class="p">):</span>
-    <span class="n">Float16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float16&quot;</span><span class="p">)</span>
-<span class="n">Float32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float32&quot;</span><span class="p">)</span>
-<span class="n">Float64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float64&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Float96Atom&quot;</span><span class="p">):</span>
-    <span class="n">Float96Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float96&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Float128Atom&quot;</span><span class="p">):</span>
-    <span class="n">Float128Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Float128&quot;</span><span class="p">)</span>
+<span class="n">FloatCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Float16Atom"</span><span class="p">):</span>
+    <span class="n">Float16Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float16"</span><span class="p">)</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Float16Col"</span><span class="p">)</span>
+<span class="n">Float32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float32"</span><span class="p">)</span>
+<span class="n">Float64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float64"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Float96Atom"</span><span class="p">):</span>
+    <span class="n">Float96Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float96"</span><span class="p">)</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Float96Col"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Float128Atom"</span><span class="p">):</span>
+    <span class="n">Float128Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Float128"</span><span class="p">)</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Float128Col"</span><span class="p">)</span>
 
-<span class="n">ComplexCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex&quot;</span><span class="p">)</span>
-<span class="n">Complex32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex32&quot;</span><span class="p">)</span>
-<span class="n">Complex64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex64&quot;</span><span class="p">)</span>
-<span class="n">Complex128Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex128&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Complex192Atom&quot;</span><span class="p">):</span>
-    <span class="n">Complex192Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex192&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">&quot;Complex256Atom&quot;</span><span class="p">):</span>
-    <span class="n">Complex256Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Complex256&quot;</span><span class="p">)</span>
+<span class="n">ComplexCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex"</span><span class="p">)</span>
+<span class="n">Complex32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex32"</span><span class="p">)</span>
+<span class="n">Complex64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex64"</span><span class="p">)</span>
+<span class="n">Complex128Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex128"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Complex192Atom"</span><span class="p">):</span>
+    <span class="n">Complex192Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex192"</span><span class="p">)</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Complex192Col"</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">atom</span><span class="p">,</span> <span class="s2">"Complex256Atom"</span><span class="p">):</span>
+    <span class="n">Complex256Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Complex256"</span><span class="p">)</span>
+    <span class="n">__all__</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Complex256Col"</span><span class="p">)</span>
 
-<span class="n">TimeCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Time&quot;</span><span class="p">)</span>
-<span class="n">Time32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Time32&quot;</span><span class="p">)</span>
-<span class="n">Time64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">&quot;Time64&quot;</span><span class="p">)</span>
+<span class="n">TimeCol</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Time"</span><span class="p">)</span>
+<span class="n">Time32Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Time32"</span><span class="p">)</span>
+<span class="n">Time64Col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">_subclass_from_prefix</span><span class="p">(</span><span class="s2">"Time64"</span><span class="p">)</span>
 
 
 <span class="c1"># Table description classes</span>
@@ -429,11 +488,11 @@
 <div class="viewcode-block" id="Description">
 <a class="viewcode-back" href="../../usersguide/libref/structured_storage.html#tables.Description">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Description</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;This class represents descriptions of the structure of tables.</span>
+<span class="w">    </span><span class="sd">"""Class representing descriptions of the structure of tables.</span>
 
 <span class="sd">    An instance of this class is automatically bound to Table (see</span>
 <span class="sd">    :ref:`TableClassDescr`) objects when they are created.  It provides a</span>
-<span class="sd">    browseable representation of the structure of the table, made of non-nested</span>
+<span class="sd">    browsable representation of the structure of the table, made of non-nested</span>
 <span class="sd">    (Col - see :ref:`ColClassDescr`) and nested (Description) columns.</span>
 
 <span class="sd">    Column definitions under a description can be accessed as attributes of it</span>
@@ -487,7 +546,7 @@
 <span class="sd">    .. attribute:: _v_name</span>
 
 <span class="sd">        The name of this description group. The name of the</span>
-<span class="sd">        root group is &#39;/&#39;.</span>
+<span class="sd">        root group is '/'.</span>
 
 <span class="sd">    .. attribute:: _v_names</span>
 
@@ -557,11 +616,11 @@
 
 <span class="sd">        .. versionadded:: 3.5</span>
 <span class="sd">           Previous to this version all the compound types were converted</span>
-<span class="sd">           internally to &#39;packed&#39; types, i.e. with no padding between the</span>
+<span class="sd">           internally to 'packed' types, i.e. with no padding between the</span>
 <span class="sd">           component types.  Starting with 3.5, the holes in native HDF5</span>
 <span class="sd">           types (non-nested) are honored and replicated during dataset</span>
 <span class="sd">           and attribute copies.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -572,41 +631,41 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">classdict</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;cannot create an empty data type&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"cannot create an empty data type"</span><span class="p">)</span>
 
         <span class="c1"># Do a shallow copy of classdict just in case this is going to</span>
         <span class="c1"># be shared by other instances</span>
         <span class="n">newdict</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_name&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;/&quot;</span>  <span class="c1"># The name for root descriptor</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_names&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_dtypes&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_types&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_dflts&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_colobjects&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_is_nested&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_name"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"/"</span>  <span class="c1"># The name for root descriptor</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_names"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_dtypes"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_types"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_dflts"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_colobjects"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_is_nested"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="n">nested_formats</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">nested_dtype</span> <span class="o">=</span> <span class="p">[]</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">newdict</span><span class="p">,</span> <span class="s2">&quot;_v_nestedlvl&quot;</span><span class="p">):</span>
-            <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_nestedlvl&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">nestedlvl</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">newdict</span><span class="p">,</span> <span class="s2">"_v_nestedlvl"</span><span class="p">):</span>
+            <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_nestedlvl"</span><span class="p">]</span> <span class="o">=</span> <span class="n">nestedlvl</span> <span class="o">+</span> <span class="mi">1</span>
 
-        <span class="n">cols_with_pos</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># colum (position, name) pairs</span>
+        <span class="n">cols_with_pos</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># column (position, name) pairs</span>
         <span class="n">cols_no_pos</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># just column names</span>
         <span class="n">cols_offsets</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># the offsets of the columns</span>
         <span class="n">valid_offsets</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># by default there a no valid offsets</span>
 
         <span class="c1"># Check for special variables and convert column descriptions</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">descr</span> <span class="ow">in</span> <span class="n">classdict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;_v_&quot;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_v_"</span><span class="p">):</span>
                 <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">newdict</span><span class="p">:</span>
-                    <span class="c1"># print(&quot;Warning!&quot;)</span>
+                    <span class="c1"># print("Warning!")</span>
                     <span class="c1"># special methods &amp;c: copy to newdict, warn about conflicts</span>
                     <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">&quot;Can&#39;t set attr </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> in description &quot;</span>
-                        <span class="sa">f</span><span class="s2">&quot;class </span><span class="si">{</span><span class="bp">self</span><span class="si">!r}</span><span class="s2">&quot;</span>
+                        <span class="sa">f</span><span class="s2">"Can't set attr </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> in description "</span>
+                        <span class="sa">f</span><span class="s2">"class </span><span class="si">{</span><span class="bp">self</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
+                        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                     <span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># print(&quot;Special variable!--&gt;&quot;, name, classdict[name])</span>
                     <span class="n">newdict</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">descr</span>
                 <span class="k">continue</span>  <span class="c1"># This variable is not needed anymore</span>
 
@@ -614,18 +673,18 @@
             <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">descr</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">issubclass</span><span class="p">(</span>
                 <span class="n">descr</span><span class="p">,</span> <span class="n">IsDescription</span>
             <span class="p">):</span>
-                <span class="c1"># print(&quot;Nested object (type I)--&gt;&quot;, name)</span>
+                <span class="c1"># print("Nested object (type I)--&gt;", name)</span>
                 <span class="n">columns</span> <span class="o">=</span> <span class="n">descr</span><span class="p">()</span><span class="o">.</span><span class="n">columns</span>
             <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">descr</span><span class="o">.</span><span class="vm">__class__</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">issubclass</span><span class="p">(</span>
                 <span class="n">descr</span><span class="o">.</span><span class="vm">__class__</span><span class="p">,</span> <span class="n">IsDescription</span>
             <span class="p">):</span>
-                <span class="c1"># print(&quot;Nested object (type II)--&gt;&quot;, name)</span>
+                <span class="c1"># print("Nested object (type II)--&gt;", name)</span>
                 <span class="n">columns</span> <span class="o">=</span> <span class="n">descr</span><span class="o">.</span><span class="n">columns</span>
             <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-                <span class="c1"># print(&quot;Nested object (type III)--&gt;&quot;, name)</span>
+                <span class="c1"># print("Nested object (type III)--&gt;", name)</span>
                 <span class="n">columns</span> <span class="o">=</span> <span class="n">descr</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># print(&quot;Nested object (type IV)--&gt;&quot;, name)</span>
+                <span class="c1"># print("Nested object (type IV)--&gt;", name)</span>
                 <span class="n">descr</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">descr</span><span class="p">)</span>
             <span class="c1"># The copies above and below ensure that the structures</span>
             <span class="c1"># provided by the user will remain unchanged even if we</span>
@@ -636,12 +695,12 @@
                 <span class="p">)</span>
             <span class="n">classdict</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">descr</span>
 
-            <span class="n">pos</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="s2">&quot;_v_pos&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">pos</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="s2">"_v_pos"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">pos</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">cols_no_pos</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">cols_with_pos</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">pos</span><span class="p">,</span> <span class="n">name</span><span class="p">))</span>
-            <span class="n">offset</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="s2">&quot;_v_offset&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">offset</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="s2">"_v_offset"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">offset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">cols_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">offset</span><span class="p">)</span>
 
@@ -654,10 +713,14 @@
         <span class="n">cols_no_pos</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
         <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">in</span> <span class="n">cols_with_pos</span><span class="p">]</span> <span class="o">+</span> <span class="n">cols_no_pos</span>
 
-        <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">nested</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="c1"># Per-column formats and on-disk offsets, kept in column order so a</span>
+        <span class="c1"># dtype with explicit offsets can be built below (also for nested</span>
+        <span class="c1"># columns, which the plain nested_dtype path would repack and strip of</span>
+        <span class="c1"># any gaps or trailing padding).</span>
+        <span class="n">col_formats</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">col_offsets</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="c1"># Get properties for compound types</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">pos</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">keys</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">validate</span><span class="p">:</span>
                 <span class="c1"># Check for key name validity</span>
                 <span class="n">check_name_validity</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
@@ -666,21 +729,21 @@
             <span class="n">newdict</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span>  <span class="c1"># To allow natural naming</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="p">(</span><span class="n">Col</span><span class="p">,</span> <span class="n">Description</span><span class="p">)):</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Passing an incorrect value to a table column.&quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot; Expected a Col (or subclass) instance and &quot;</span>
-                    <span class="sa">f</span><span class="s1">&#39;got: &quot;</span><span class="si">{</span><span class="n">obj</span><span class="si">}</span><span class="s1">&quot;. Please make use of the Col(), or &#39;</span>
-                    <span class="sa">f</span><span class="s2">&quot;descendant, constructor to properly &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;initialize columns.&quot;</span>
+                    <span class="sa">f</span><span class="s2">"Passing an incorrect value to a table column."</span>
+                    <span class="sa">f</span><span class="s2">" Expected a Col (or subclass) instance and "</span>
+                    <span class="sa">f</span><span class="s1">'got: "</span><span class="si">{</span><span class="n">obj</span><span class="si">}</span><span class="s1">". Please make use of the Col(), or '</span>
+                    <span class="sa">f</span><span class="s2">"descendant, constructor to properly "</span>
+                    <span class="sa">f</span><span class="s2">"initialize columns."</span>
                 <span class="p">)</span>
             <span class="n">obj</span><span class="o">.</span><span class="n">_v_pos</span> <span class="o">=</span> <span class="n">pos</span>  <span class="c1"># Set the position of this object</span>
             <span class="n">obj</span><span class="o">.</span><span class="n">_v_parent</span> <span class="o">=</span> <span class="bp">self</span>  <span class="c1"># The parent description</span>
-            <span class="n">pos</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_colobjects&quot;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span>
-            <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_names&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-            <span class="n">obj</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">&quot;_v_name&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">k</span>
+
+            <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_colobjects"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span>
+            <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_names"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+            <span class="n">obj</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"_v_name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">k</span>
 
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-                <span class="c1"># numpy only accepts &quot;str&quot; for field names</span>
+                <span class="c1"># numpy only accepts "str" for field names</span>
                 <span class="c1"># Python 3.x: bytes --&gt; str (unicode)</span>
                 <span class="n">kk</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
             <span class="k">else</span><span class="p">:</span>
@@ -688,21 +751,23 @@
 
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Col</span><span class="p">):</span>
                 <span class="n">dtype</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">dtype</span>
-                <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_dtypes&quot;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span>
-                <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_types&quot;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">type</span>
-                <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_dflts&quot;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">dflt</span>
+                <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_dtypes"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span>
+                <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_types"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">type</span>
+                <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_dflts"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">dflt</span>
                 <span class="n">nested_formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">recarrtype</span><span class="p">)</span>
                 <span class="n">baserecarrtype</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">base</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
                 <span class="n">nested_dtype</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">kk</span><span class="p">,</span> <span class="n">baserecarrtype</span><span class="p">,</span> <span class="n">dtype</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+                <span class="n">col_formats</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">baserecarrtype</span><span class="p">,</span> <span class="n">dtype</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
             <span class="k">else</span><span class="p">:</span>  <span class="c1"># A description</span>
                 <span class="n">nested_formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">_v_nested_formats</span><span class="p">)</span>
                 <span class="n">nested_dtype</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">kk</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_dtype</span><span class="p">))</span>
-                <span class="n">nested</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="n">col_formats</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">_v_dtype</span><span class="p">)</span>
+            <span class="n">col_offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="s2">"_v_offset"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
 
         <span class="c1"># Useful for debugging purposes</span>
         <span class="c1"># import traceback</span>
         <span class="c1"># if ptparams is None:</span>
-        <span class="c1">#     print(&quot;*** print_stack:&quot;)</span>
+        <span class="c1">#     print("*** print_stack:")</span>
         <span class="c1">#     traceback.print_stack()</span>
 
         <span class="c1"># Check whether we are gonna use padding or not.  Two possibilities:</span>
@@ -714,25 +779,41 @@
         <span class="c1"># unhandled situations (should be very few).</span>
         <span class="c1"># However, for development, option 2) is recommended as it catches</span>
         <span class="c1"># most of the unhandled situations.</span>
-        <span class="n">allow_padding</span> <span class="o">=</span> <span class="n">ptparams</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">ptparams</span><span class="p">[</span><span class="s2">&quot;ALLOW_PADDING&quot;</span><span class="p">]</span>
-        <span class="c1"># allow_padding = ptparams is not None and ptparams[&#39;ALLOW_PADDING&#39;]</span>
+        <span class="n">allow_padding</span> <span class="o">=</span> <span class="n">ptparams</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">ptparams</span><span class="p">[</span><span class="s2">"ALLOW_PADDING"</span><span class="p">]</span>
+        <span class="c1"># allow_padding = ptparams is not None and ptparams['ALLOW_PADDING']</span>
+        <span class="c1"># An explicit ``_v_itemsize`` only reaches a description from the two</span>
+        <span class="c1"># readers that describe an existing HDF5 compound, and only when that</span>
+        <span class="c1"># type is larger than its packed members.  Those readers also hand the</span>
+        <span class="c1"># on-disk type itself to H5Dread/H5Aread as the memory type of the</span>
+        <span class="c1"># read, so its layout is not ours to drop here: a repacked record</span>
+        <span class="c1"># leaves the NumPy container shorter than the row HDF5 fills in, and</span>
+        <span class="c1"># the read writes past it.  ``ALLOW_PADDING`` keeps its documented</span>
+        <span class="c1"># effect on the descriptions built for new datasets.</span>
+        <span class="n">on_disk_layout</span> <span class="o">=</span> <span class="s2">"_v_itemsize"</span> <span class="ow">in</span> <span class="n">newdict</span>
+        <span class="n">have_col_offsets</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">o</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">col_offsets</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="p">(</span>
-            <span class="n">allow_padding</span>
-            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols_offsets</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span>
+            <span class="p">(</span><span class="n">allow_padding</span> <span class="ow">or</span> <span class="n">on_disk_layout</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols_offsets</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">1</span>
             <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols_with_pos</span><span class="p">)</span>
             <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols_offsets</span><span class="p">)</span>
-            <span class="ow">and</span> <span class="ow">not</span> <span class="n">nested</span>
-        <span class="p">):</span>  <span class="c1"># TODO: support offsets with nested types</span>
-            <span class="c1"># We have to sort the offsets too, as they must follow the column</span>
-            <span class="c1"># order. As the offsets and the pos should be place in the same</span>
-            <span class="c1"># order, a single sort is enough here.</span>
-            <span class="n">cols_offsets</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+            <span class="ow">and</span> <span class="n">have_col_offsets</span>
+        <span class="p">):</span>
+            <span class="c1"># ``col_offsets`` already follows the column (and hence position)</span>
+            <span class="c1"># order, so it needs no extra sorting.  Using it keeps any gaps</span>
+            <span class="c1"># between members and the on-disk itemsize, even when a column is</span>
+            <span class="c1"># itself a nested compound; the plain nested_dtype path repacks</span>
+            <span class="c1"># the record and would leave the NumPy container smaller than</span>
+            <span class="c1"># H5Tget_size, letting H5Dread write past it (see #765).  A</span>
+            <span class="c1"># single-column compound with trailing padding needs the same</span>
+            <span class="c1"># treatment, so the offsets are honored from one column on.</span>
             <span class="n">valid_offsets</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_offsets&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_offsets"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># Assign the format list to _v_nested_formats</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_nested_formats&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">nested_formats</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_nested_formats"</span><span class="p">]</span> <span class="o">=</span> <span class="n">nested_formats</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_nestedlvl</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="c1"># Get recursively nested _v_nested_names and _v_nested_descr attrs</span>
@@ -740,37 +821,36 @@
             <span class="c1"># Get pathnames for nested groups</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_g_set_path_names</span><span class="p">()</span>
             <span class="c1"># Check the _v_byteorder has been used an issue an Error</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;_v_byteorder&quot;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_v_byteorder"</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">&quot;Using a ``_v_byteorder`` in the description is obsolete. &quot;</span>
-                    <span class="s2">&quot;Use the byteorder parameter in the constructor instead.&quot;</span>
+                    <span class="s2">"Using a ``_v_byteorder`` in the description is obsolete. "</span>
+                    <span class="s2">"Use the byteorder parameter in the constructor instead."</span>
                 <span class="p">)</span>
 
         <span class="c1"># Compute the dtype with offsets or without</span>
-        <span class="c1"># print(&quot;offsets -&gt;&quot;, cols_offsets, nestedDType, nested, valid_offsets)</span>
+        <span class="c1"># print("offsets -&gt;", cols_offsets, nestedDType, nested, valid_offsets)</span>
         <span class="k">if</span> <span class="n">valid_offsets</span><span class="p">:</span>
-            <span class="c1"># TODO: support offsets within nested types</span>
             <span class="n">dtype_fields</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">&quot;names&quot;</span><span class="p">:</span> <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_names&quot;</span><span class="p">],</span>
-                <span class="s2">&quot;formats&quot;</span><span class="p">:</span> <span class="n">nested_formats</span><span class="p">,</span>
-                <span class="s2">&quot;offsets&quot;</span><span class="p">:</span> <span class="n">cols_offsets</span><span class="p">,</span>
+                <span class="s2">"names"</span><span class="p">:</span> <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_names"</span><span class="p">],</span>
+                <span class="s2">"formats"</span><span class="p">:</span> <span class="n">col_formats</span><span class="p">,</span>
+                <span class="s2">"offsets"</span><span class="p">:</span> <span class="n">col_offsets</span><span class="p">,</span>
             <span class="p">}</span>
-            <span class="n">itemsize</span> <span class="o">=</span> <span class="n">newdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;_v_itemsize&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">itemsize</span> <span class="o">=</span> <span class="n">newdict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_v_itemsize"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">itemsize</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">dtype_fields</span><span class="p">[</span><span class="s2">&quot;itemsize&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">itemsize</span>
+                <span class="n">dtype_fields</span><span class="p">[</span><span class="s2">"itemsize"</span><span class="p">]</span> <span class="o">=</span> <span class="n">itemsize</span>
             <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">dtype_fields</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">dtype</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">(</span><span class="n">nested_dtype</span><span class="p">)</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_dtype&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_itemsize&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
-        <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;_v_offsets&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">dtype</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dtype</span><span class="o">.</span><span class="n">names</span><span class="p">]</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_dtype"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_itemsize"</span><span class="p">]</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">itemsize</span>
+        <span class="n">newdict</span><span class="p">[</span><span class="s2">"_v_offsets"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">dtype</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dtype</span><span class="o">.</span><span class="n">names</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_set_nested_names_descr</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute the nested names and descriptions for nested datatypes.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Compute the nested names and descriptions for nested datatypes."""</span>
         <span class="n">names</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_names</span>
         <span class="n">fmts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_formats</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_names</span> <span class="o">=</span> <span class="n">names</span><span class="p">[:]</span>  <span class="c1"># Important to do a copy!</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_descr</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">fmts</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_descr</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">fmts</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
             <span class="n">new_object</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_colobjects</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="n">Description</span><span class="p">):</span>
@@ -782,13 +862,13 @@
                 <span class="bp">self</span><span class="o">.</span><span class="n">_v_is_nested</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_set_path_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute the pathnames for arbitrary nested descriptions.</span>
+<span class="w">        </span><span class="sd">"""Compute the pathnames for arbitrary nested descriptions.</span>
 
 <span class="sd">        This method sets the ``_v_pathname`` and ``_v_pathnames``</span>
 <span class="sd">        attributes of all the elements (both descriptions and columns)</span>
 <span class="sd">        in this nested description.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">get_cols_in_order</span><span class="p">(</span><span class="n">description</span><span class="p">:</span> <span class="n">Description</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Col</span><span class="p">]:</span>
             <span class="k">return</span> <span class="p">[</span>
@@ -799,7 +879,7 @@
         <span class="k">def</span><span class="w"> </span><span class="nf">join_paths</span><span class="p">(</span><span class="n">path1</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path2</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">path1</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">path2</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">path2</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">path2</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="c1"># The top of the stack always has a nested description</span>
         <span class="c1"># and a list of its child columns</span>
@@ -813,20 +893,20 @@
         <span class="c1">#</span>
         <span class="c1"># After computing the rest of the stack, the top is::</span>
         <span class="c1">#</span>
-        <span class="c1">#   (&lt;Description X&gt;, [&#39;a&#39;, &#39;a/m&#39;, &#39;a/n&#39;, ... , &#39;b&#39;, ...])</span>
+        <span class="c1">#   (&lt;Description X&gt;, ['a', 'a/m', 'a/n', ... , 'b', ...])</span>
 
         <span class="n">stack</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Description</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Col</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">[]</span>
 
         <span class="c1"># We start by pushing the top-level description</span>
         <span class="c1"># and its child columns.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="bp">self</span><span class="p">,</span> <span class="n">get_cols_in_order</span><span class="p">(</span><span class="bp">self</span><span class="p">)))</span>
 
         <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
             <span class="n">desc</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
             <span class="n">head</span> <span class="o">=</span> <span class="n">cols</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 
-            <span class="c1"># What&#39;s the first child in the list?</span>
+            <span class="c1"># What's the first child in the list?</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">Description</span><span class="p">):</span>
                 <span class="c1"># A nested description.  We remove it from the list and</span>
                 <span class="c1"># push it with its child columns.  This will be the next</span>
@@ -863,80 +943,81 @@
 <a class="viewcode-back" href="../../usersguide/libref/structured_storage.html#tables.Description._f_walk">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_f_walk</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;All&quot;</span><span class="p">,</span> <span class="s2">&quot;Col&quot;</span><span class="p">,</span> <span class="s2">&quot;Description&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;All&quot;</span><span class="p">,</span>  <span class="c1"># noqa: A002</span>
+        <span class="nb">type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"All"</span><span class="p">,</span> <span class="s2">"Col"</span><span class="p">,</span> <span class="s2">"Description"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"All"</span><span class="p">,</span>  <span class="c1"># noqa: A002</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="n">Col</span> <span class="o">|</span> <span class="n">Description</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Iterate over nested columns.</span>
+<span class="w">        </span><span class="sd">"""Iterate over nested columns.</span>
 
-<span class="sd">        If type is &#39;All&#39; (the default), all column description objects (Col and</span>
+<span class="sd">        If type is 'All' (the default), all column description objects (Col and</span>
 <span class="sd">        Description instances) are yielded in top-to-bottom order (preorder).</span>
 
-<span class="sd">        If type is &#39;Col&#39; or &#39;Description&#39;, only column descriptions of that</span>
+<span class="sd">        If type is 'Col' or 'Description', only column descriptions of that</span>
 <span class="sd">        type are yielded.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="nb">type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;All&quot;</span><span class="p">,</span> <span class="s2">&quot;Col&quot;</span><span class="p">,</span> <span class="s2">&quot;Description&quot;</span><span class="p">]:</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"All"</span><span class="p">,</span> <span class="s2">"Col"</span><span class="p">,</span> <span class="s2">"Description"</span><span class="p">]:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">&quot;type can only take the parameters &#39;All&#39;, &#39;Col&#39; or &quot;</span>
-                <span class="s2">&quot;&#39;Description&#39;.&quot;</span>
+                <span class="s2">"type can only take the parameters 'All', 'Col' or "</span>
+                <span class="s2">"'Description'."</span>
             <span class="p">)</span>
 
         <span class="n">stack</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Description</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="p">]</span>
         <span class="k">while</span> <span class="n">stack</span><span class="p">:</span>
             <span class="n">obj</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># pop at the front so as to ensure the order</span>
-            <span class="k">if</span> <span class="nb">type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;All&quot;</span><span class="p">,</span> <span class="s2">&quot;Description&quot;</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="nb">type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"All"</span><span class="p">,</span> <span class="s2">"Description"</span><span class="p">]:</span>
                 <span class="k">yield</span> <span class="n">obj</span>  <span class="c1"># yield description</span>
             <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_names</span><span class="p">:</span>
                 <span class="n">new_object</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_colobjects</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">new_object</span><span class="p">,</span> <span class="n">Description</span><span class="p">):</span>
                     <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_object</span><span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="nb">type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;All&quot;</span><span class="p">,</span> <span class="s2">&quot;Col&quot;</span><span class="p">]:</span>
+                    <span class="k">if</span> <span class="nb">type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"All"</span><span class="p">,</span> <span class="s2">"Col"</span><span class="p">]:</span>
                         <span class="k">yield</span> <span class="n">new_object</span>  <span class="c1"># yield column</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Give a detailed Description column representation.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Give a detailed Description column representation."""</span>
         <span class="n">rep</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="s2">&quot;  &quot;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">_v_nestedlvl</span><span class="si">}</span><span class="s1">&quot;</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">&quot;: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_colobjects</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">!r}</span><span class="s1">&#39;</span>
+            <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">"  "</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">_v_nestedlvl</span><span class="si">}</span><span class="s1">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">": </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_colobjects</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">!r}</span><span class="s1">'</span>
             <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_names</span>
         <span class="p">]</span>
-        <span class="k">return</span> <span class="s2">&quot;{</span><span class="se">\n</span><span class="s2">  </span><span class="si">%s</span><span class="s2">}&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="s2">&quot;,</span><span class="se">\n</span><span class="s2">  &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rep</span><span class="p">))</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="s2">",</span><span class="se">\n</span><span class="s2">  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rep</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="se">{{\n</span><span class="s2">  </span><span class="si">{</span><span class="n">lines</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Give a brief Description representation.&quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;Description(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_descr</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+<span class="w">        </span><span class="sd">"""Give a brief Description representation."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Description(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_nested_descr</span><span class="si">}</span><span class="s2">)"</span></div>
 
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MetaIsDescription</span><span class="p">(</span><span class="nb">type</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Helper metaclass to return the class variables as a dictionary.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Helper metaclass to return the class variables as a dictionary."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span>
         <span class="bp">cls</span><span class="p">,</span> <span class="n">classname</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">bases</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">classdict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MetaIsDescription</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a new class with a &quot;columns&quot; attribute filled.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Return a new class with a "columns" attribute filled."""</span>
         <span class="n">newdict</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;columns&quot;</span><span class="p">:</span> <span class="p">{},</span>
+            <span class="s2">"columns"</span><span class="p">:</span> <span class="p">{},</span>
         <span class="p">}</span>
-        <span class="k">if</span> <span class="s2">&quot;__doc__&quot;</span> <span class="ow">in</span> <span class="n">classdict</span><span class="p">:</span>
-            <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;__doc__&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">classdict</span><span class="p">[</span><span class="s2">&quot;__doc__&quot;</span><span class="p">]</span>
+        <span class="k">if</span> <span class="s2">"__doc__"</span> <span class="ow">in</span> <span class="n">classdict</span><span class="p">:</span>
+            <span class="n">newdict</span><span class="p">[</span><span class="s2">"__doc__"</span><span class="p">]</span> <span class="o">=</span> <span class="n">classdict</span><span class="p">[</span><span class="s2">"__doc__"</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bases</span><span class="p">:</span>
-            <span class="k">if</span> <span class="s2">&quot;columns&quot;</span> <span class="ow">in</span> <span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
-                <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;columns&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">&quot;columns&quot;</span><span class="p">])</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">classdict</span><span class="p">:</span>
-            <span class="c1"># if not (k.startswith(&#39;__&#39;) or k.startswith(&#39;_v_&#39;)):</span>
+            <span class="k">if</span> <span class="s2">"columns"</span> <span class="ow">in</span> <span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
+                <span class="n">newdict</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">]</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">classdict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># if not (k.startswith('__') or k.startswith('_v_')):</span>
             <span class="c1"># We let pass _v_ variables to configure class behaviour</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;__&quot;</span><span class="p">)):</span>
-                <span class="n">newdict</span><span class="p">[</span><span class="s2">&quot;columns&quot;</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">classdict</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"__"</span><span class="p">)):</span>
+                <span class="n">newdict</span><span class="p">[</span><span class="s2">"columns"</span><span class="p">][</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
 
-        <span class="c1"># Return a new class with the &quot;columns&quot; attribute filled</span>
+        <span class="c1"># Return a new class with the "columns" attribute filled</span>
         <span class="k">return</span> <span class="nb">type</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">classname</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">newdict</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="IsDescription">
 <a class="viewcode-back" href="../../usersguide/libref/declarative_classes.html#tables.IsDescription">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">IsDescription</span><span class="p">(</span><span class="n">metaclass</span><span class="o">=</span><span class="n">MetaIsDescription</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Description of the structure of a table or nested column.</span>
+<span class="w">    </span><span class="sd">"""Description of the structure of a table or nested column.</span>
 
 <span class="sd">    This class is designed to be used as an easy, yet meaningful way to</span>
 <span class="sd">    describe the structure of new Table (see :ref:`TableClassDescr`) datasets</span>
@@ -977,7 +1058,7 @@
 <span class="sd">        subclass is declared.  Please note that declared columns can no longer</span>
 <span class="sd">        be accessed as normal class variables after its creation.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span></div>
+<span class="sd">    """</span></div>
 
 
 
@@ -986,36 +1067,37 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">descr_from_dtype</span><span class="p">(</span>
     <span class="n">dtype_</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">DTypeLike</span><span class="p">,</span> <span class="n">ptparams</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Description</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a description instance and byteorder from a (nested) NumPy dtype.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Get a description instance and byteorder from a (nested) NumPy dtype."""</span>
     <span class="n">fields</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">fbyteorder</span> <span class="o">=</span> <span class="s2">&quot;|&quot;</span>
+    <span class="n">fbyteorder</span> <span class="o">=</span> <span class="s2">"|"</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">dtype_</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
         <span class="n">dtype</span><span class="p">,</span> <span class="n">offset</span> <span class="o">=</span> <span class="n">dtype_</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">][:</span><span class="mi">2</span><span class="p">]</span>
         <span class="n">kind</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">base</span><span class="o">.</span><span class="n">kind</span>
         <span class="n">byteorder</span> <span class="o">=</span> <span class="n">dtype</span><span class="o">.</span><span class="n">base</span><span class="o">.</span><span class="n">byteorder</span>
-        <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">in</span> <span class="s2">&quot;&gt;&lt;=&quot;</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">fbyteorder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;|&quot;</span><span class="p">,</span> <span class="n">byteorder</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">in</span> <span class="s2">"&gt;&lt;="</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">fbyteorder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"|"</span><span class="p">,</span> <span class="n">byteorder</span><span class="p">]:</span>
                 <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-                    <span class="s2">&quot;structured arrays with mixed byteorders &quot;</span>
-                    <span class="s2">&quot;are not supported yet, sorry&quot;</span>
+                    <span class="s2">"structured arrays with mixed byteorders "</span>
+                    <span class="s2">"are not supported yet, sorry"</span>
                 <span class="p">)</span>
             <span class="n">fbyteorder</span> <span class="o">=</span> <span class="n">byteorder</span>
         <span class="c1"># Non-nested column</span>
-        <span class="k">if</span> <span class="n">kind</span> <span class="ow">in</span> <span class="s2">&quot;biufSUc&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="ow">in</span> <span class="s2">"biufSUc"</span><span class="p">:</span>
             <span class="n">col</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_dtype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span> <span class="n">_offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span>
         <span class="c1"># Nested column</span>
-        <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;V&quot;</span> <span class="ow">and</span> <span class="n">dtype</span><span class="o">.</span><span class="n">shape</span> <span class="ow">in</span> <span class="p">[(),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)]:</span>
+        <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"V"</span> <span class="ow">and</span> <span class="n">dtype</span><span class="o">.</span><span class="n">shape</span> <span class="ow">in</span> <span class="p">[(),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)]:</span>
             <span class="k">if</span> <span class="n">dtype</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">():</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">&quot;nested descriptions will be converted to scalar&quot;</span>
+                    <span class="s2">"nested descriptions will be converted to scalar"</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="n">col</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">descr_from_dtype</span><span class="p">(</span><span class="n">dtype</span><span class="o">.</span><span class="n">base</span><span class="p">,</span> <span class="n">ptparams</span><span class="o">=</span><span class="n">ptparams</span><span class="p">)</span>
             <span class="n">col</span><span class="o">.</span><span class="n">_v_pos</span> <span class="o">=</span> <span class="n">offset</span>
             <span class="n">col</span><span class="o">.</span><span class="n">_v_offset</span> <span class="o">=</span> <span class="n">offset</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-                <span class="s2">&quot;structured arrays with columns with type description ``</span><span class="si">%s</span><span class="s2">`` &quot;</span>
-                <span class="s2">&quot;are not supported yet, sorry&quot;</span> <span class="o">%</span> <span class="n">dtype</span>
+                <span class="s2">"structured arrays with columns with type description "</span>
+                <span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2">`` are not supported yet, sorry"</span>
             <span class="p">)</span>
         <span class="n">fields</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">col</span>
 
@@ -1030,12 +1112,12 @@
     <span class="n">byteorder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">ptparams</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a (nested) NumPy dtype from a description instance and byteorder.</span>
+<span class="w">    </span><span class="sd">"""Get a (nested) NumPy dtype from a description instance and byteorder.</span>
 
 <span class="sd">    The descr parameter can be a Description or IsDescription</span>
 <span class="sd">    instance, sub-class of IsDescription or a dictionary.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
         <span class="n">descr</span> <span class="o">=</span> <span class="n">Description</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="n">ptparams</span><span class="o">=</span><span class="n">ptparams</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">type</span><span class="p">(</span><span class="n">descr</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">type</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">issubclass</span><span class="p">(</span>
@@ -1045,120 +1127,15 @@
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="n">IsDescription</span><span class="p">):</span>
         <span class="n">descr</span> <span class="o">=</span> <span class="n">Description</span><span class="p">(</span><span class="n">descr</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">ptparams</span><span class="o">=</span><span class="n">ptparams</span><span class="p">)</span>
     <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">descr</span><span class="p">,</span> <span class="n">Description</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;invalid description: </span><span class="si">{</span><span class="n">descr</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"invalid description: </span><span class="si">{</span><span class="n">descr</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">dtype_</span> <span class="o">=</span> <span class="n">descr</span><span class="o">.</span><span class="n">_v_dtype</span>
 
-    <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">and</span> <span class="n">byteorder</span> <span class="o">!=</span> <span class="s2">&quot;|&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">and</span> <span class="n">byteorder</span> <span class="o">!=</span> <span class="s2">"|"</span><span class="p">:</span>
         <span class="n">dtype_</span> <span class="o">=</span> <span class="n">dtype_</span><span class="o">.</span><span class="n">newbyteorder</span><span class="p">(</span><span class="n">byteorder</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">dtype_</span></div>
 
-
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Test code.&quot;&quot;&quot;</span>
-
-    <span class="k">class</span><span class="w"> </span><span class="nc">Info</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>  <span class="c1"># noqa: D101</span>
-        <span class="n">_v_pos</span> <span class="o">=</span> <span class="mi">2</span>
-        <span class="n">Name</span> <span class="o">=</span> <span class="n">UInt32Col</span><span class="p">()</span>
-        <span class="n">Value</span> <span class="o">=</span> <span class="n">Float64Col</span><span class="p">()</span>
-
-    <span class="k">class</span><span class="w"> </span><span class="nc">Test</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;A description that has several columns.&quot;&quot;&quot;</span>
-
-        <span class="n">x</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_type</span><span class="p">(</span><span class="s2">&quot;int32&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_kind</span><span class="p">(</span><span class="s2">&quot;float&quot;</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-        <span class="n">z</span> <span class="o">=</span> <span class="n">UInt8Col</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">color</span> <span class="o">=</span> <span class="n">StringCol</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="s2">&quot; &quot;</span><span class="p">)</span>
-        <span class="c1"># color = UInt32Col(2)</span>
-        <span class="n">Info</span> <span class="o">=</span> <span class="n">Info</span><span class="p">()</span>
-
-        <span class="k">class</span><span class="w"> </span><span class="nc">LInfo</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>  <span class="c1"># noqa: D106</span>
-            <span class="n">_v_pos</span> <span class="o">=</span> <span class="mi">1</span>
-            <span class="n">name</span> <span class="o">=</span> <span class="n">UInt32Col</span><span class="p">()</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">Float64Col</span><span class="p">(</span><span class="n">pos</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-            <span class="n">y2</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_kind</span><span class="p">(</span><span class="s2">&quot;float&quot;</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">pos</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-            <span class="n">z2</span> <span class="o">=</span> <span class="n">UInt8Col</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-            <span class="k">class</span><span class="w"> </span><span class="nc">LInfo2</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>  <span class="c1"># noqa: D106</span>
-                <span class="n">y3</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_kind</span><span class="p">(</span><span class="s2">&quot;float&quot;</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-                <span class="n">z3</span> <span class="o">=</span> <span class="n">UInt8Col</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-                <span class="n">name</span> <span class="o">=</span> <span class="n">UInt32Col</span><span class="p">()</span>
-                <span class="n">value</span> <span class="o">=</span> <span class="n">Float64Col</span><span class="p">()</span>
-
-                <span class="k">class</span><span class="w"> </span><span class="nc">LInfo3</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>  <span class="c1"># noqa: D106</span>
-                    <span class="n">name</span> <span class="o">=</span> <span class="n">UInt32Col</span><span class="p">()</span>
-                    <span class="n">value</span> <span class="o">=</span> <span class="n">Float64Col</span><span class="p">()</span>
-                    <span class="n">y4</span> <span class="o">=</span> <span class="n">Col</span><span class="o">.</span><span class="n">from_kind</span><span class="p">(</span><span class="s2">&quot;float&quot;</span><span class="p">,</span> <span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-                    <span class="n">z4</span> <span class="o">=</span> <span class="n">UInt8Col</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-    <span class="c1">#     class Info(IsDescription):</span>
-    <span class="c1">#         _v_pos = 2</span>
-    <span class="c1">#         Name = StringCol(itemsize=2)</span>
-    <span class="c1">#         Value = ComplexCol(itemsize=16)</span>
-
-    <span class="c1">#     class Test(IsDescription):</span>
-    <span class="c1">#         &quot;&quot;&quot;A description that has several columns&quot;&quot;&quot;</span>
-    <span class="c1">#         x = Col.from_type(&quot;int32&quot;, 2, 0, pos=0)</span>
-    <span class="c1">#         y = Col.from_kind(&#39;float&#39;, dflt=1, shape=(2,3))</span>
-    <span class="c1">#         z = UInt8Col(dflt=1)</span>
-    <span class="c1">#         color = StringCol(2, dflt=&quot; &quot;)</span>
-    <span class="c1">#         Info = Info()</span>
-    <span class="c1">#         class info(IsDescription):</span>
-    <span class="c1">#             _v_pos = 1</span>
-    <span class="c1">#             name = StringCol(itemsize=2)</span>
-    <span class="c1">#             value = ComplexCol(itemsize=16, pos=0)</span>
-    <span class="c1">#             y2 = Col.from_kind(&#39;float&#39;, dflt=1, shape=(2,3), pos=1)</span>
-    <span class="c1">#             z2 = UInt8Col(dflt=1)</span>
-    <span class="c1">#             class info2(IsDescription):</span>
-    <span class="c1">#                 y3 = Col.from_kind(&#39;float&#39;, dflt=1, shape=(2,3))</span>
-    <span class="c1">#                 z3 = UInt8Col(dflt=1)</span>
-    <span class="c1">#                 name = StringCol(itemsize=2)</span>
-    <span class="c1">#                 value = ComplexCol(itemsize=16)</span>
-    <span class="c1">#                 class info3(IsDescription):</span>
-    <span class="c1">#                     name = StringCol(itemsize=2)</span>
-    <span class="c1">#                     value = ComplexCol(itemsize=16)</span>
-    <span class="c1">#                     y4 = Col.from_kind(&#39;float&#39;, dflt=1, shape=(2,3))</span>
-    <span class="c1">#                     z4 = UInt8Col(dflt=1)</span>
-
-    <span class="c1"># example cases of class Test</span>
-    <span class="n">klass</span> <span class="o">=</span> <span class="n">Test</span><span class="p">()</span>
-    <span class="c1"># klass = Info()</span>
-    <span class="n">desc</span> <span class="o">=</span> <span class="n">Description</span><span class="p">(</span><span class="n">klass</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Description representation (short) ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Description representation (long) ==&gt;&quot;</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">desc</span><span class="p">))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Column names ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_names</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Column x ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Column Info ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">Info</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Column Info.value ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">Info</span><span class="o">.</span><span class="n">Value</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Nested column names  ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_nested_names</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Defaults ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_dflts</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Nested Formats ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_nested_formats</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Nested Descriptions ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_nested_descr</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Nested Descriptions (info) ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">_v_nested_descr</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Total size ==&gt;&quot;</span><span class="p">,</span> <span class="n">desc</span><span class="o">.</span><span class="n">_v_dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="p">)</span>
-
-    <span class="c1"># check _f_walk</span>
-    <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">desc</span><span class="o">.</span><span class="n">_f_walk</span><span class="p">():</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Description</span><span class="p">):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;******begin object*************&quot;</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot; &quot;</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;name --&gt;&quot;</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_name</span><span class="p">)</span>
-            <span class="c1"># print(&quot;name --&gt;&quot;, object._v_dtype.name)</span>
-            <span class="c1"># print(&quot;object childs--&gt;&quot;, object._v_names)</span>
-            <span class="c1"># print(&quot;object nested childs--&gt;&quot;, object._v_nested_names)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;totalsize--&gt;&quot;</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_dtype</span><span class="o">.</span><span class="n">itemsize</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># pass</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;leaf --&gt;&quot;</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">_v_name</span><span class="p">,</span> <span class="n">obj</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
-
-    <span class="k">class</span><span class="w"> </span><span class="nc">TestDescParent</span><span class="p">(</span><span class="n">IsDescription</span><span class="p">):</span>  <span class="c1"># noqa: D101</span>
-        <span class="n">c</span> <span class="o">=</span> <span class="n">Int32Col</span><span class="p">()</span>
-
-    <span class="k">class</span><span class="w"> </span><span class="nc">TestDesc</span><span class="p">(</span><span class="n">TestDescParent</span><span class="p">):</span>  <span class="c1"># noqa: D101</span>
-        <span class="k">pass</span>
-
-    <span class="k">assert</span> <span class="s2">&quot;c&quot;</span> <span class="ow">in</span> <span class="n">TestDesc</span><span class="o">.</span><span class="n">columns</span>
 </pre></div>
 
            </div>
@@ -1168,7 +1145,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

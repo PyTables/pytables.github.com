@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.expression &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.expression &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.expression</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,13 +92,13 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.expression</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Here is defined the Expr class.&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Here is defined the Expr class."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -106,23 +107,27 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">PerformanceWarning</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">IO_BUFFER_SIZE</span><span class="p">,</span> <span class="n">BUFFER_TIMES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">BUFFER_TIMES</span><span class="p">,</span> <span class="n">IO_BUFFER_SIZE</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.array</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Column</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.tableextension</span><span class="w"> </span><span class="kn">import</span> <span class="n">Row</span>
 
-<span class="n">ContainerType</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">&quot;Array&quot;</span><span class="p">,</span> <span class="s2">&quot;Column&quot;</span><span class="p">]</span>
+<span class="n">ContainerType</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="s2">"Array"</span><span class="p">,</span> <span class="s2">"Column"</span><span class="p">]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_ExprvarsCache</span><span class="p">(</span><span class="nb">dict</span><span class="p">):</span>
+    <span class="k">pass</span>
 
 
 <div class="viewcode-block" id="Expr">
 <a class="viewcode-back" href="../../usersguide/libref/expr_class.html#tables.Expr">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Expr</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;A class for evaluating expressions with arbitrary array-like objects.</span>
+<span class="w">    </span><span class="sd">"""A class for evaluating expressions with arbitrary array-like objects.</span>
 
 <span class="sd">    Expr is a class for evaluating expressions containing array-like objects.</span>
-<span class="sd">    With it, you can evaluate expressions (like &quot;3 * a + 4 * b&quot;) that</span>
+<span class="sd">    With it, you can evaluate expressions (like "3 * a + 4 * b") that</span>
 <span class="sd">    operate on arbitrary large arrays while optimizing the resources</span>
 <span class="sd">    required to perform them (basically main memory and CPU cache memory).</span>
 <span class="sd">    It is similar to the Numexpr package (see :ref:`[NUMEXPR] &lt;NUMEXPR&gt;`),</span>
@@ -135,19 +140,15 @@
 <span class="sd">        complexity of implement some of them when dealing with huge amount of</span>
 <span class="sd">        data.</span>
 
-<span class="sd">    All the internal computations are performed via the Numexpr package,</span>
-<span class="sd">    so all the broadcast and upcasting rules of Numexpr applies here too.</span>
-<span class="sd">    These rules are very similar to the NumPy ones, but with some exceptions</span>
-<span class="sd">    due to the particularities of having to deal with potentially very large</span>
-<span class="sd">    disk-based arrays.  Be sure to read the documentation of the Expr</span>
-<span class="sd">    constructor and methods as well as that of Numexpr, if you want to fully</span>
-<span class="sd">    grasp these particularities.</span>
-
+<span class="sd">    Numexpr performs the element-wise computations and upcasting. PyTables</span>
+<span class="sd">    chooses which rows to evaluate before passing them to Numexpr, so its</span>
+<span class="sd">    broadcasting behavior can differ along the main dimension; see</span>
+<span class="sd">    :meth:`eval`.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
 <span class="sd">    expr : str</span>
-<span class="sd">        This specifies the expression to be evaluated, such as &quot;2 * a + 3 * b&quot;.</span>
+<span class="sd">        This specifies the expression to be evaluated, such as "2 * a + 3 * b".</span>
 <span class="sd">    uservars : dict</span>
 <span class="sd">        This can be used to define the variable names appearing in *expr*.</span>
 <span class="sd">        This mapping should consist of identifier-like strings pointing to any</span>
@@ -167,31 +168,45 @@
 <span class="sd">    --------</span>
 <span class="sd">    The following shows an example of using Expr::</span>
 
-<span class="sd">        &gt;&gt;&gt; f = tb.open_file(&#39;/tmp/test_expr.h5&#39;, &#39;w&#39;)</span>
-<span class="sd">        &gt;&gt;&gt; a = f.create_array(&#39;/&#39;, &#39;a&#39;, np.array([1,2,3]))</span>
-<span class="sd">        &gt;&gt;&gt; b = f.create_array(&#39;/&#39;, &#39;b&#39;, np.array([3,4,5]))</span>
+<span class="sd">        &gt;&gt;&gt; f = tb.open_file('/tmp/test_expr.h5', 'w')</span>
+<span class="sd">        &gt;&gt;&gt; a = f.create_array('/', 'a', np.array([1,2,3]))</span>
+<span class="sd">        &gt;&gt;&gt; b = f.create_array('/', 'b', np.array([3,4,5]))</span>
 <span class="sd">        &gt;&gt;&gt; c = np.array([4,5,6])</span>
-<span class="sd">        &gt;&gt;&gt; expr = tb.Expr(&quot;2 * a + b * c&quot;)   # initialize the expression</span>
+<span class="sd">        &gt;&gt;&gt; expr = tb.Expr("2 * a + b * c")   # initialize the expression</span>
 <span class="sd">        &gt;&gt;&gt; expr.eval()                 # evaluate it</span>
 <span class="sd">        array([14, 24, 36], dtype=int64)</span>
 <span class="sd">        &gt;&gt;&gt; sum(expr)                   # use as an iterator</span>
-<span class="sd">        74</span>
+<span class="sd">        np.int64(74)</span>
 
 <span class="sd">    where you can see that you can mix different containers in</span>
 <span class="sd">    the expression (whenever shapes are consistent).</span>
 
 <span class="sd">    You can also work with multidimensional arrays::</span>
 
-<span class="sd">        &gt;&gt;&gt; a2 = f.create_array(&#39;/&#39;, &#39;a2&#39;, np.array([[1,2],[3,4]]))</span>
-<span class="sd">        &gt;&gt;&gt; b2 = f.create_array(&#39;/&#39;, &#39;b2&#39;, np.array([[3,4],[5,6]]))</span>
+<span class="sd">        &gt;&gt;&gt; a2 = f.create_array('/', 'a2', np.array([[1,2],[3,4]]))</span>
+<span class="sd">        &gt;&gt;&gt; b2 = f.create_array('/', 'b2', np.array([[3,4],[5,6]]))</span>
 <span class="sd">        &gt;&gt;&gt; c2 = np.array([4,5])           # This will be broadcasted</span>
-<span class="sd">        &gt;&gt;&gt; expr = tb.Expr(&quot;2 * a2 + b2-c2&quot;)</span>
+<span class="sd">        &gt;&gt;&gt; expr = tb.Expr("2 * a2 + b2-c2")</span>
 <span class="sd">        &gt;&gt;&gt; expr.eval()</span>
 <span class="sd">        array([[1, 3],</span>
 <span class="sd">               [7, 9]], dtype=int64)</span>
 <span class="sd">        &gt;&gt;&gt; sum(expr)</span>
 <span class="sd">        array([ 8, 12], dtype=int64)</span>
 <span class="sd">        &gt;&gt;&gt; f.close()</span>
+
+<span class="sd">    In the following example, both inputs are NumPy arrays, so the main</span>
+<span class="sd">    dimension is the first axis. A row vector with shape ``(1, 3)``</span>
+<span class="sd">    limits the result to one row. Numexpr alone would broadcast the row</span>
+<span class="sd">    vector across the matrix. To subtract the same three values from</span>
+<span class="sd">    every row with PyTables, pass a one-dimensional vector with shape</span>
+<span class="sd">    ``(3,)``::</span>
+
+<span class="sd">        &gt;&gt;&gt; m = np.arange(6).reshape(2, 3)</span>
+<span class="sd">        &gt;&gt;&gt; v = np.array([10, 20, 30])</span>
+<span class="sd">        &gt;&gt;&gt; tb.Expr("m - v", {"m": m, "v": v[None, :]}).eval().tolist()</span>
+<span class="sd">        [[-10, -19, -28]]</span>
+<span class="sd">        &gt;&gt;&gt; tb.Expr("m - v", {"m": m, "v": v}).eval().tolist()</span>
+<span class="sd">        [[-10, -19, -28], [-7, -16, -25]]</span>
 
 <span class="sd">    .. rubric:: Expr attributes</span>
 
@@ -231,14 +246,14 @@
 
 <span class="sd">        The values of variables in expression (list).</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
-    <span class="n">_exprvars_cache</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Cache of variables participating in expressions.</span>
+    <span class="n">_exprvars_cache</span> <span class="o">=</span> <span class="n">_ExprvarsCache</span><span class="p">()</span>
+<span class="w">    </span><span class="sd">"""Cache of variables participating in expressions.</span>
 
 <span class="sd">    .. versionadded:: 3.0</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -248,35 +263,35 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">append_mode</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The append mode for user-provided output containers.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The append mode for user-provided output containers."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Common main dimension for inputs in expression.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Common main dimension for inputs in expression."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The names of variables in expression (list).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The names of variables in expression (list)."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">out</span><span class="p">:</span> <span class="n">ContainerType</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The user-provided container (if any) for the expression outcome.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The user-provided container (if any) for the expression outcome."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">o_start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The start range selection for the user-provided output.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The start range selection for the user-provided output."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">o_stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The stop range selection for the user-provided output.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The stop range selection for the user-provided output."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">o_step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The step range selection for the user-provided output.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The step range selection for the user-provided output."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Common shape for the arrays in expression.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Common shape for the arrays in expression."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stop</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">step</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,)</span> <span class="o">*</span> <span class="mi">3</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The start range selection for the input.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The start range selection for the input."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The stop range selection for the input.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The stop range selection for the input."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The step range selection for the input.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The step range selection for the input."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The values of variables in expression (list).&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The values of variables in expression (list)."""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span><span class="p">:</span> <span class="n">ne</span><span class="o">.</span><span class="n">interpreter</span><span class="o">.</span><span class="n">NumExpr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;The compiled expression.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""The compiled expression."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_single_row_out</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;A sample of the output with just a single row.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""A sample of the output with just a single row."""</span>
 
         <span class="c1"># First, get the signature for the arrays in expression</span>
         <span class="n">vars_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_required_expr_vars</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">uservars</span><span class="p">)</span>
@@ -288,36 +303,38 @@
             <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">var</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
                 <span class="k">continue</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">Leaf</span><span class="p">,</span> <span class="n">tb</span><span class="o">.</span><span class="n">Column</span><span class="p">)):</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="s2">&quot;dtype&quot;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">):</span>
                     <span class="c1"># Quacks like a NumPy object</span>
                     <span class="k">continue</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;Unsupported variable type: </span><span class="si">%r</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">var</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported variable type: </span><span class="si">{</span><span class="n">var</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">objname</span> <span class="o">=</span> <span class="n">var</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
-            <span class="k">if</span> <span class="n">objname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;Array&quot;</span><span class="p">,</span> <span class="s2">&quot;CArray&quot;</span><span class="p">,</span> <span class="s2">&quot;EArray&quot;</span><span class="p">,</span> <span class="s2">&quot;Column&quot;</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;Unsupported variable type: </span><span class="si">%r</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">var</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">objname</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Array"</span><span class="p">,</span> <span class="s2">"CArray"</span><span class="p">,</span> <span class="s2">"EArray"</span><span class="p">,</span> <span class="s2">"Column"</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported variable type: </span><span class="si">{</span><span class="n">var</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="c1"># NumPy arrays to be copied? (we don&#39;t need to worry about</span>
+        <span class="c1"># NumPy arrays to be copied? (we don't need to worry about</span>
         <span class="c1"># PyTables objects, as the reads always return contiguous and</span>
         <span class="c1"># aligned objects, or at least I think so).</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">vars_</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">isinstance</span><span class="p">(</span><span class="n">var</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="ow">not</span> <span class="n">var</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">aligned</span>
+                <span class="ow">and</span> <span class="n">var</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span>
+            <span class="p">):</span>
                 <span class="c1"># See numexpr.necompiler.evaluate for a rational</span>
                 <span class="c1"># of the code below</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">var</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">aligned</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">var</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-                        <span class="c1"># Do a copy of this variable</span>
-                        <span class="n">var</span> <span class="o">=</span> <span class="n">var</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-                        <span class="c1"># Update the vars_ dictionary</span>
-                        <span class="n">vars_</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">var</span>
+                <span class="c1"># Do a copy of this variable</span>
+                <span class="n">var</span> <span class="o">=</span> <span class="n">var</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                <span class="c1"># Update the vars_ dictionary</span>
+                <span class="n">vars_</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">var</span>
 
         <span class="c1"># Get the variables and types</span>
         <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span>
         <span class="n">types_</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">:</span>
             <span class="n">value</span> <span class="o">=</span> <span class="n">vars_</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">&quot;atom&quot;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"atom"</span><span class="p">):</span>
                 <span class="n">types_</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">atom</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">&quot;dtype&quot;</span><span class="p">):</span>
+            <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">):</span>
                 <span class="n">types_</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># try to convert into a NumPy array</span>
@@ -328,11 +345,23 @@
         <span class="c1"># Create a signature for the expression</span>
         <span class="n">signature</span> <span class="o">=</span> <span class="p">[</span>
             <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">ne</span><span class="o">.</span><span class="n">necompiler</span><span class="o">.</span><span class="n">getType</span><span class="p">(</span><span class="n">type_</span><span class="p">))</span>
-            <span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">type_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">types_</span><span class="p">)</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">type_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">types_</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="p">]</span>
 
         <span class="c1"># Compile the expression</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span> <span class="o">=</span> <span class="n">ne</span><span class="o">.</span><span class="n">necompiler</span><span class="o">.</span><span class="n">NumExpr</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">signature</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="c1"># In a vector expression, an in-memory length-one operand is a</span>
+        <span class="c1"># broadcast factor for a longer streamed input. Keep on-disk singleton</span>
+        <span class="c1"># operands subject to the ordinary shortest-main-dimension rule.</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">Leaf</span><span class="p">,</span> <span class="n">tb</span><span class="o">.</span><span class="n">Column</span><span class="p">))</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span>
+            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+        <span class="p">):</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="ow">and</span> <span class="n">value</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">(</span><span class="mi">1</span><span class="p">,):</span>
+                    <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">reshape</span><span class="p">(())</span>
 
         <span class="c1"># Guess the shape for the outcome and the maindim of inputs</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guess_shape</span><span class="p">()</span>
@@ -345,7 +374,7 @@
         <span class="n">uservars</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the variables required by the `expression`.</span>
+<span class="w">        </span><span class="sd">"""Get the variables required by the `expression`.</span>
 
 <span class="sd">        A new dictionary defining the variables used in the `expression`</span>
 <span class="sd">        is returned.  Required variables are first looked up in the</span>
@@ -364,7 +393,7 @@
 <span class="sd">        `depth` specifies the depth of the frame in order to reach local</span>
 <span class="sd">        or global variables.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># Get the names of variables used in the expression.</span>
         <span class="n">exprvars_cache</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_exprvars_cache</span>
         <span class="k">if</span> <span class="n">expression</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">exprvars_cache</span><span class="p">:</span>
@@ -373,11 +402,11 @@
                 <span class="c1"># Remove 10 (arbitrary) elements from the cache</span>
                 <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">exprvars_cache</span><span class="p">)[:</span><span class="mi">10</span><span class="p">]:</span>
                     <span class="k">del</span> <span class="n">exprvars_cache</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-            <span class="n">cexpr</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="s2">&quot;&lt;string&gt;&quot;</span><span class="p">,</span> <span class="s2">&quot;eval&quot;</span><span class="p">)</span>
+            <span class="n">cexpr</span> <span class="o">=</span> <span class="nb">compile</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="s2">"&lt;string&gt;"</span><span class="p">,</span> <span class="s2">"eval"</span><span class="p">)</span>
             <span class="n">exprvars</span> <span class="o">=</span> <span class="p">[</span>
                 <span class="n">var</span>
                 <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">cexpr</span><span class="o">.</span><span class="n">co_names</span>
-                <span class="k">if</span> <span class="n">var</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;None&quot;</span><span class="p">,</span> <span class="s2">&quot;False&quot;</span><span class="p">,</span> <span class="s2">&quot;True&quot;</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">var</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"None"</span><span class="p">,</span> <span class="s2">"False"</span><span class="p">,</span> <span class="s2">"True"</span><span class="p">]</span>
                 <span class="ow">and</span> <span class="n">var</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ne</span><span class="o">.</span><span class="n">expressions</span><span class="o">.</span><span class="n">functions</span>
             <span class="p">]</span>
             <span class="n">exprvars_cache</span><span class="p">[</span><span class="n">expression</span><span class="p">]</span> <span class="o">=</span> <span class="n">exprvars</span>
@@ -404,23 +433,23 @@
             <span class="k">elif</span> <span class="n">uservars</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">user_globals</span><span class="p">:</span>
                 <span class="n">val</span> <span class="o">=</span> <span class="n">user_globals</span><span class="p">[</span><span class="n">var</span><span class="p">]</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="s2">&quot;name ``</span><span class="si">%s</span><span class="s2">`` is not defined&quot;</span> <span class="o">%</span> <span class="n">var</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">NameError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"name ``</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">`` is not defined"</span><span class="p">)</span>
 
             <span class="c1"># Check the value.</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;dtype&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="n">val</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="s2">&quot;u8&quot;</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">"dtype"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">val</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="s2">"u8"</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-                    <span class="s2">&quot;variable ``</span><span class="si">%s</span><span class="s2">`` refers to &quot;</span>
-                    <span class="s2">&quot;a 64-bit unsigned integer object, that is &quot;</span>
-                    <span class="s2">&quot;not yet supported in expressions, sorry; &quot;</span> <span class="o">%</span> <span class="n">var</span>
+                    <span class="sa">f</span><span class="s2">"variable ``</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">`` refers to "</span>
+                    <span class="s2">"a 64-bit unsigned integer object, that is "</span>
+                    <span class="s2">"not yet supported in expressions, sorry; "</span>
                 <span class="p">)</span>
-            <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;_v_colpathnames&quot;</span><span class="p">):</span>  <span class="c1"># nested column</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">"_v_colpathnames"</span><span class="p">):</span>  <span class="c1"># nested column</span>
                 <span class="c1"># This branch is never reached because the compile step</span>
                 <span class="c1"># above already raise a ``TypeError`` for nested</span>
                 <span class="c1"># columns, but that could change in the future.  So it</span>
                 <span class="c1"># is best to let this here.</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="s2">&quot;variable ``</span><span class="si">%s</span><span class="s2">`` refers to a nested column, &quot;</span>
-                    <span class="s2">&quot;not allowed in expressions&quot;</span> <span class="o">%</span> <span class="n">var</span>
+                    <span class="sa">f</span><span class="s2">"variable ``</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">`` refers to a nested column, "</span>
+                    <span class="s2">"not allowed in expressions"</span>
                 <span class="p">)</span>
             <span class="n">reqvars</span><span class="p">[</span><span class="n">var</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>
         <span class="k">return</span> <span class="n">reqvars</span>
@@ -433,7 +462,7 @@
         <span class="n">stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Define a range for all inputs in expression.</span>
+<span class="w">        </span><span class="sd">"""Define a range for all inputs in expression.</span>
 
 <span class="sd">        The computation will only take place for the range defined by</span>
 <span class="sd">        the start, stop and step parameters in the main dimension of</span>
@@ -442,7 +471,7 @@
 <span class="sd">        dimension exists for all inputs, the leading dimension will be</span>
 <span class="sd">        used instead.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="o">=</span> <span class="n">start</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">stop</span> <span class="o">=</span> <span class="n">stop</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">step</span> <span class="o">=</span> <span class="n">step</span></div>
@@ -453,7 +482,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">set_output</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">out</span><span class="p">:</span> <span class="n">ContainerType</span><span class="p">,</span> <span class="n">append_mode</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set out as container for output as well as the append_mode.</span>
+<span class="w">        </span><span class="sd">"""Set out as container for output as well as the append_mode.</span>
 
 <span class="sd">        The out must be a container that is meant to keep the outcome of</span>
 <span class="sd">        the expression.  It should be an homogeneous type container and</span>
@@ -471,17 +500,17 @@
 <span class="sd">        up the container are carried out.  If it is larger, the excess</span>
 <span class="sd">        elements are unaffected.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">&quot;shape&quot;</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">&quot;__setitem__&quot;</span><span class="p">)):</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"shape"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"__setitem__"</span><span class="p">)):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">&quot;You need to pass a settable multidimensional container &quot;</span>
-                <span class="s2">&quot;as output&quot;</span>
+                <span class="s2">"You need to pass a settable multidimensional container "</span>
+                <span class="s2">"as output"</span>
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">out</span> <span class="o">=</span> <span class="n">out</span>
-        <span class="k">if</span> <span class="n">append_mode</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">&quot;append&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">append_mode</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"append"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">&quot;For activating the ``append`` mode, you need a container &quot;</span>
-                <span class="s2">&quot;with an `append()` method (like the `EArray`)&quot;</span>
+                <span class="s2">"For activating the ``append`` mode, you need a container "</span>
+                <span class="s2">"with an `append()` method (like the `EArray`)"</span>
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">append_mode</span> <span class="o">=</span> <span class="n">append_mode</span></div>
 
@@ -494,17 +523,17 @@
         <span class="n">stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Define a range for user-provided output object.</span>
+<span class="w">        </span><span class="sd">"""Define a range for user-provided output object.</span>
 
 <span class="sd">        The output object will only be modified in the range specified by the</span>
 <span class="sd">        start, stop and step parameters in the main dimension of output (or the</span>
 <span class="sd">        leading one, if the object does not have the concept of main dimension,</span>
 <span class="sd">        like a NumPy container).</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                <span class="s2">&quot;You need to pass an output object to `setOut()` first&quot;</span>
+                <span class="s2">"You need to pass an output object to `setOut()` first"</span>
             <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">o_start</span> <span class="o">=</span> <span class="n">start</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">o_stop</span> <span class="o">=</span> <span class="n">stop</span>
@@ -514,7 +543,7 @@
     <span class="c1"># Although the next code is similar to the method in `Leaf`, it</span>
     <span class="c1"># allows the use of pure NumPy objects.</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_calc_nrowsinbuf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Calculate the number of rows that will fit in a buffer.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Calculate the number of rows that will fit in a buffer."""</span>
         <span class="c1"># Compute the rowsize for the *leading* dimension</span>
         <span class="n">shape_</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">shape_</span><span class="p">:</span>
@@ -535,12 +564,12 @@
             <span class="n">maxrowsize</span> <span class="o">=</span> <span class="n">BUFFER_TIMES</span> <span class="o">*</span> <span class="n">buffersize</span>
             <span class="k">if</span> <span class="n">rowsize</span> <span class="o">&gt;</span> <span class="n">maxrowsize</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span><span class="se">\</span>
+                    <span class="sa">f</span><span class="s2">"""</span><span class="se">\</span>
 <span class="s2">The object ``</span><span class="si">{</span><span class="n">obj</span><span class="si">}</span><span class="s2">`` is exceeding the maximum recommended rowsize (</span><span class="si">{</span><span class="n">maxrowsize</span><span class="si">}</span>
 <span class="s2">bytes); be ready to see PyTables asking for *lots* of memory and</span>
 <span class="s2">possibly slow I/O.  You may want to reduce the rowsize by trimming the</span>
 <span class="s2">value of dimensions that are orthogonal (and preferably close) to the</span>
-<span class="s2">*leading* dimension of this object.&quot;&quot;&quot;</span><span class="p">,</span>
+<span class="s2">*leading* dimension of this object."""</span><span class="p">,</span>
                     <span class="n">PerformanceWarning</span><span class="p">,</span>
                     <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
@@ -550,16 +579,15 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_guess_shape</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Guess the shape of the output of the expression.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Guess the shape of the output of the expression."""</span>
         <span class="c1"># First, compute the maximum dimension of inputs and maindim</span>
         <span class="c1"># (if it exists)</span>
         <span class="n">maxndim</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">maindims</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">:</span>
             <span class="c1"># Get the minimum of the lengths</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">maxndim</span><span class="p">:</span>
-                <span class="n">maxndim</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
+            <span class="n">maxndim</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">maxndim</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">shape</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">"maindim"</span><span class="p">):</span>
                 <span class="n">maindims</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">maindim</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">maxndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_single_row_out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
@@ -579,7 +607,7 @@
         <span class="n">lens</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">:</span>
             <span class="n">shape</span> <span class="o">=</span> <span class="n">val</span><span class="o">.</span><span class="n">shape</span>
-            <span class="c1"># Warning: don&#39;t use len(val) below or it will raise an</span>
+            <span class="c1"># Warning: don't use len(val) below or it will raise an</span>
             <span class="c1"># `Overflow` error on 32-bit platforms for large enough arrays.</span>
             <span class="k">if</span> <span class="n">shape</span> <span class="o">!=</span> <span class="p">()</span> <span class="ow">and</span> <span class="n">shape</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="n">vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">[:])</span>
@@ -614,7 +642,9 @@
             <span class="nb">int</span><span class="p">,</span>
         <span class="p">]</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return various info needed for evaluating the computation loop.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Return various info needed for evaluating the computation loop."""</span>
+        <span class="c1"># Range and output limits apply only to this evaluation.</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
         <span class="c1"># Compute the shape of the resulting container having</span>
         <span class="c1"># in account new possible values of start, stop and step in</span>
         <span class="c1"># the inputs range</span>
@@ -641,7 +671,7 @@
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">out</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">out</span>
                 <span class="c1"># Out container already provided.  Do some sanity checks.</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="s2">"maindim"</span><span class="p">):</span>
                     <span class="n">o_maindim</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">maindim</span>
 
                 <span class="c1"># Refine the shape of the resulting container having in</span>
@@ -664,7 +694,7 @@
                     <span class="n">len_</span> <span class="o">=</span> <span class="mi">1</span>
                 <span class="k">if</span> <span class="n">tr_oshape</span> <span class="o">!=</span> <span class="n">tr_shape</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="s2">&quot;Shape for out container does not match expression&quot;</span>
+                        <span class="s2">"Shape for out container does not match expression"</span>
                     <span class="p">)</span>
                 <span class="c1"># Force the input length to fit in `out`</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">append_mode</span> <span class="ow">and</span> <span class="n">olen_</span> <span class="o">&lt;</span> <span class="n">len_</span><span class="p">:</span>
@@ -684,8 +714,7 @@
             <span class="c1"># Skip scalar values in variables</span>
             <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">slice_pos</span><span class="p">:</span>
                 <span class="n">nrows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calc_nrowsinbuf</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">nrows</span> <span class="o">&gt;</span> <span class="n">nrowsinbuf</span><span class="p">:</span>
-                    <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="n">nrows</span>
+                <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">nrowsinbuf</span><span class="p">,</span> <span class="n">nrows</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">itermode</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span>
@@ -701,14 +730,35 @@
                 <span class="n">o_stop</span><span class="p">,</span>
                 <span class="n">o_step</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="c1"># For itermode, we don&#39;t need the out info</span>
-            <span class="k">return</span> <span class="p">(</span><span class="n">i_nrows</span><span class="p">,</span> <span class="n">slice_pos</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">nrowsinbuf</span><span class="p">)</span>
+        <span class="c1"># For itermode, we don't need the out info</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">i_nrows</span><span class="p">,</span> <span class="n">slice_pos</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">nrowsinbuf</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_eval_buffer</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">slice_pos</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">slices</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">slice</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Evaluate one buffer without changing the inputs' flavor conversion."""</span>
+        <span class="c1"># Snapshot all flags before changing any: operands may share an array.</span>
+        <span class="n">conversions</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">"_v_convert"</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">val</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">conversions</span><span class="p">:</span>
+                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="n">vals</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">val</span><span class="p">[</span><span class="n">slices</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">slice_pos</span> <span class="k">else</span> <span class="n">val</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+            <span class="p">]</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span><span class="p">(</span><span class="o">*</span><span class="n">vals</span><span class="p">)</span>
+        <span class="k">finally</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">val</span><span class="p">,</span> <span class="n">convert</span> <span class="ow">in</span> <span class="n">conversions</span><span class="p">:</span>
+                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="n">convert</span>
 
 <div class="viewcode-block" id="Expr.eval">
 <a class="viewcode-back" href="../../usersguide/libref/expr_class.html#tables.Expr.eval">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">eval</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ContainerType</span><span class="p">:</span>  <span class="c1"># noqa: A003</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Evaluate the expression and return the outcome.</span>
+<span class="w">        </span><span class="sd">"""Evaluate the expression and return the outcome.</span>
 
 <span class="sd">        Because of performance reasons, the computation order tries to go along</span>
 <span class="sd">        the common main dimension of all inputs.  If not such a common main</span>
@@ -720,9 +770,9 @@
 <span class="sd">        There is one exception to this rule though: when the dimensions</span>
 <span class="sd">        orthogonal to the main dimension of the expression are consistent, but</span>
 <span class="sd">        the main dimension itself differs among the inputs, then the shortest</span>
-<span class="sd">        one is chosen for doing the computations.  This is so because trying to</span>
-<span class="sd">        expand very large on-disk arrays could be too expensive or simply not</span>
-<span class="sd">        possible.</span>
+<span class="sd">        one is chosen for doing the computations to avoid expanding very large</span>
+<span class="sd">        on-disk arrays. In a vector expression with a longer on-disk input,</span>
+<span class="sd">        in-memory length-one operands are broadcast as scalars.</span>
 
 <span class="sd">        Also, the regular Numexpr casting rules (which are similar to those of</span>
 <span class="sd">        NumPy, although you should check the Numexpr manual for the exceptions)</span>
@@ -737,8 +787,8 @@
 <span class="sd">            When dealing with large on-disk inputs, failing to specify an</span>
 <span class="sd">            on-disk container may consume all your available memory.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">values</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
+<span class="sd">        """</span>
+        <span class="n">shape</span><span class="p">,</span> <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
 
         <span class="c1"># Get different info we need for the main computation loop</span>
         <span class="p">(</span>
@@ -759,38 +809,24 @@
             <span class="c1"># No elements to compute</span>
             <span class="k">if</span> <span class="n">start</span> <span class="o">&gt;=</span> <span class="n">stop</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">out</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_row_out</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_single_row_out</span>
 
         <span class="c1"># Create a key that selects every element in inputs and output</span>
         <span class="c1"># (including the main dimension)</span>
         <span class="n">i_slices</span> <span class="o">=</span> <span class="p">[</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="n">maindim</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">o_slices</span> <span class="o">=</span> <span class="p">[</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="n">o_maindim</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
-        <span class="c1"># This is a hack to prevent doing unnecessary flavor conversions</span>
-        <span class="c1"># while reading buffers</span>
-        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
-                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">False</span>
-
         <span class="c1"># Start the computation itself</span>
         <span class="k">for</span> <span class="n">start2</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span><span class="p">):</span>
             <span class="n">stop2</span> <span class="o">=</span> <span class="n">start2</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span>
-            <span class="k">if</span> <span class="n">stop2</span> <span class="o">&gt;</span> <span class="n">stop</span><span class="p">:</span>
-                <span class="n">stop2</span> <span class="o">=</span> <span class="n">stop</span>
+            <span class="n">stop2</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">stop2</span><span class="p">,</span> <span class="n">stop</span><span class="p">)</span>
+
             <span class="c1"># Set the proper slice for inputs</span>
             <span class="n">i_slices</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start2</span><span class="p">,</span> <span class="n">stop2</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-            <span class="c1"># Get the input values</span>
-            <span class="n">vals</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">slice_pos</span><span class="p">:</span>
-                    <span class="n">vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">i_slices</span><span class="p">)))</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># A read of values is not apparently needed, as PyTables</span>
-                    <span class="c1"># leaves seems to work just fine inside Numexpr</span>
-                    <span class="n">vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+
             <span class="c1"># Do the actual computation for this slice</span>
-            <span class="n">rout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span><span class="p">(</span><span class="o">*</span><span class="n">vals</span><span class="p">)</span>
+            <span class="n">rout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_eval_buffer</span><span class="p">(</span><span class="n">slice_pos</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i_slices</span><span class="p">))</span>
+
             <span class="c1"># Set the values into the out buffer</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">append_mode</span><span class="p">:</span>
                 <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rout</span><span class="p">)</span>
@@ -798,16 +834,11 @@
                 <span class="c1"># Compute the slice to be filled in output</span>
                 <span class="n">start3</span> <span class="o">=</span> <span class="n">o_start</span> <span class="o">+</span> <span class="p">(</span><span class="n">start2</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">//</span> <span class="n">step</span>
                 <span class="n">stop3</span> <span class="o">=</span> <span class="n">start3</span> <span class="o">+</span> <span class="n">nrowsinbuf</span> <span class="o">*</span> <span class="n">o_step</span>
-                <span class="k">if</span> <span class="n">stop3</span> <span class="o">&gt;</span> <span class="n">o_stop</span><span class="p">:</span>
-                    <span class="n">stop3</span> <span class="o">=</span> <span class="n">o_stop</span>
+                <span class="n">stop3</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">stop3</span><span class="p">,</span> <span class="n">o_stop</span><span class="p">)</span>
                 <span class="n">o_slices</span><span class="p">[</span><span class="n">o_maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start3</span><span class="p">,</span> <span class="n">stop3</span><span class="p">,</span> <span class="n">o_step</span><span class="p">)</span>
+
                 <span class="c1"># Set the slice</span>
                 <span class="n">out</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">o_slices</span><span class="p">)]</span> <span class="o">=</span> <span class="n">rout</span>
-
-        <span class="c1"># Activate the conversion again (default)</span>
-        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
-                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">True</span>
 
         <span class="k">return</span> <span class="n">out</span></div>
 
@@ -815,13 +846,13 @@
 <div class="viewcode-block" id="Expr.__iter__">
 <a class="viewcode-back" href="../../usersguide/libref/expr_class.html#tables.Expr.__iter__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Row</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Iterate over the rows of the outcome of the expression.</span>
+<span class="w">        </span><span class="sd">"""Iterate over the rows of the outcome of the expression.</span>
 
 <span class="sd">        This iterator always returns rows as NumPy objects, so a possible out</span>
 <span class="sd">        container specified in :meth:`Expr.set_output` method is ignored here.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">values</span><span class="p">,</span> <span class="n">shape</span><span class="p">,</span> <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
+<span class="sd">        """</span>
+        <span class="n">shape</span><span class="p">,</span> <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
 
         <span class="c1"># Get different info we need for the main computation loop</span>
         <span class="n">i_nrows</span><span class="p">,</span> <span class="n">slice_pos</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_info</span><span class="p">(</span>
@@ -836,64 +867,21 @@
         <span class="c1"># (including the main dimension)</span>
         <span class="n">i_slices</span> <span class="o">=</span> <span class="p">[</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="n">maindim</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
-        <span class="c1"># This is a hack to prevent doing unnecessary flavor conversions</span>
-        <span class="c1"># while reading buffers</span>
-        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
-                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">False</span>
-
         <span class="c1"># Start the computation itself</span>
         <span class="k">for</span> <span class="n">start2</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="p">,</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span><span class="p">):</span>
             <span class="n">stop2</span> <span class="o">=</span> <span class="n">start2</span> <span class="o">+</span> <span class="n">step</span> <span class="o">*</span> <span class="n">nrowsinbuf</span>
-            <span class="k">if</span> <span class="n">stop2</span> <span class="o">&gt;</span> <span class="n">stop</span><span class="p">:</span>
-                <span class="n">stop2</span> <span class="o">=</span> <span class="n">stop</span>
+            <span class="n">stop2</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">stop2</span><span class="p">,</span> <span class="n">stop</span><span class="p">)</span>
+
             <span class="c1"># Set the proper slice in the main dimension</span>
             <span class="n">i_slices</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">start2</span><span class="p">,</span> <span class="n">stop2</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span>
-            <span class="c1"># Get the values for computing the buffer</span>
-            <span class="n">vals</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">val</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">slice_pos</span><span class="p">:</span>
-                    <span class="n">vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">i_slices</span><span class="p">)))</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># A read of values is not apparently needed, as PyTables</span>
-                    <span class="c1"># leaves seems to work just fine inside Numexpr</span>
-                    <span class="n">vals</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
-            <span class="c1"># Do the actual computation</span>
-            <span class="n">rout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compiled_expr</span><span class="p">(</span><span class="o">*</span><span class="n">vals</span><span class="p">)</span>
-            <span class="c1"># Return one row per call</span>
-            <span class="k">yield from</span> <span class="n">rout</span>
 
-        <span class="c1"># Activate the conversion again (default)</span>
-        <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">val</span><span class="p">,</span> <span class="s2">&quot;maindim&quot;</span><span class="p">):</span>
-                <span class="n">val</span><span class="o">.</span><span class="n">_v_convert</span> <span class="o">=</span> <span class="kc">True</span></div>
+            <span class="c1"># Do the actual computation</span>
+            <span class="n">rout</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_eval_buffer</span><span class="p">(</span><span class="n">slice_pos</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">i_slices</span><span class="p">))</span>
+
+            <span class="c1"># Return one row per call</span>
+            <span class="k">yield from</span> <span class="n">rout</span></div>
 </div>
 
-
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-
-    <span class="c1"># shape = (10000,10000)</span>
-    <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">)</span>
-
-    <span class="n">f</span> <span class="o">=</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s2">&quot;/tmp/expression.h5&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span>
-
-    <span class="c1"># Create some arrays</span>
-    <span class="n">a</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="n">atom</span><span class="o">=</span><span class="n">tb</span><span class="o">.</span><span class="n">Float32Atom</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)</span>
-    <span class="n">b</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">,</span> <span class="n">atom</span><span class="o">=</span><span class="n">tb</span><span class="o">.</span><span class="n">Float32Atom</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;c&quot;</span><span class="p">,</span> <span class="n">atom</span><span class="o">=</span><span class="n">tb</span><span class="o">.</span><span class="n">Float32Atom</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">create_carray</span><span class="p">(</span>
-        <span class="n">f</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">&quot;out&quot;</span><span class="p">,</span> <span class="n">atom</span><span class="o">=</span><span class="n">tb</span><span class="o">.</span><span class="n">Float32Atom</span><span class="p">(</span><span class="n">dflt</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span>
-    <span class="p">)</span>
-
-    <span class="n">expr</span> <span class="o">=</span> <span class="n">Expr</span><span class="p">(</span><span class="s2">&quot;a * b + c&quot;</span><span class="p">)</span>
-    <span class="n">expr</span><span class="o">.</span><span class="n">set_output</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-    <span class="n">d</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;returned--&gt;&quot;</span><span class="p">,</span> <span class="nb">repr</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
-    <span class="c1"># print(`d[:]`)</span>
-
-    <span class="n">f</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 </pre></div>
 
            </div>
@@ -903,7 +891,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

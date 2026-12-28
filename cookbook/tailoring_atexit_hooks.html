@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tailoring atexit hooks &mdash; PyTables 3.11.1 documentation</title>
+  <title>Tailoring atexit hooks &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -74,7 +74,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
@@ -111,25 +111,28 @@
 <h1>Tailoring <cite>atexit</cite> hooks<a class="headerlink" href="#tailoring-atexit-hooks" title="Link to this heading"></a></h1>
 <p>In some situations you may want to tailor the typical messages that PyTables
 outputs:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Closing</span> <span class="n">remaining</span> <span class="nb">open</span> <span class="n">files</span><span class="p">:</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">prova</span><span class="o">.</span><span class="n">h5</span><span class="o">...</span> <span class="n">done</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">UnclosedFileWarning</span><span class="p">:</span> <span class="n">Closing</span> <span class="n">remaining</span> <span class="nb">open</span> <span class="n">file</span><span class="p">:</span> <span class="o">/</span><span class="n">tmp</span><span class="o">/</span><span class="n">prova</span><span class="o">.</span><span class="n">h5</span>
 </pre></div>
 </div>
-<p>The responsible of this behaviour is the <code class="xref py py-func docutils literal notranslate"><span class="pre">tables.file.close_open_files()</span></code>
-function that is being registered via <code class="xref py py-func docutils literal notranslate"><span class="pre">atexit.register()</span></code> Python function.
-Although you can’t de-register already registered cleanup functions, you can
-register new ones to tailor the existing behaviour.
-For example, if you  register this function:</p>
+<p>The responsible of this behaviour is the <code class="docutils literal notranslate"><span class="pre">close_all()</span></code> method of
+<code class="docutils literal notranslate"><span class="pre">tables.file._open_files</span></code>, which is registered via <code class="xref py py-func docutils literal notranslate"><span class="pre">atexit.register()</span></code>
+Python function. It issues an <code class="docutils literal notranslate"><span class="pre">UnclosedFileWarning</span></code> for each file that is
+still open and then closes it.
+Python provides <a class="reference external" href="https://docs.python.org/3/library/atexit.html#atexit.unregister">atexit.unregister()</a> to remove
+registered cleanup functions. You can also register a new function to tailor
+the existing behaviour while keeping PyTables’ cleanup function registered.
+For example, if you register this function:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_close_open_files</span><span class="p">(</span><span class="n">verbose</span><span class="p">):</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">packaging</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
 
     <span class="n">open_files</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">_open_files</span>
 
     <span class="n">are_open_files</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">open_files</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
 
     <span class="k">if</span> <span class="n">verbose</span> <span class="ow">and</span> <span class="n">are_open_files</span><span class="p">:</span>
-        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;Closing remaining open files:&quot;</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Closing remaining open files:"</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">tables</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">&quot;3.1.0&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">Version</span><span class="p">(</span><span class="n">tables</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"3.1.0"</span><span class="p">):</span>
         <span class="c1"># make a copy of the open_files.handlers container for the iteration</span>
         <span class="n">handlers</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">open_files</span><span class="o">.</span><span class="n">handlers</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
@@ -142,15 +145,15 @@ For example, if you  register this function:</p>
 
     <span class="k">for</span> <span class="n">fileh</span> <span class="ow">in</span> <span class="n">handlers</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2">...&quot;</span> <span class="o">%</span> <span class="n">fileh</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="s2">..."</span> <span class="o">%</span> <span class="n">fileh</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
 
         <span class="n">fileh</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;done&quot;</span><span class="p">)</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"done"</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">verbose</span> <span class="ow">and</span> <span class="n">are_open_files</span><span class="p">:</span>
-        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">atexit</span>
 <span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">my_close_open_files</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
@@ -173,7 +176,7 @@ If you want the messages back again, just set the verbose parameter to true.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

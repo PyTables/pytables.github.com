@@ -42,6 +42,7 @@ def synchronized_close_file(self, *args, **kwargs):
 
 
 def run(filename, path, inqueue, outqueue):
+    h5file = None
     try:
         yslice = inqueue.get()
         h5file = synchronized_open_file(filename, mode="r")
@@ -53,7 +54,8 @@ def run(filename, path, inqueue, outqueue):
     else:
         outqueue.put(psum)
     finally:
-        synchronized_close_file(h5file)
+        if h5file is not None:
+            synchronized_close_file(h5file)
 
 
 def main():
@@ -85,8 +87,7 @@ def main():
             out = outqueue.get()
             if isinstance(out, Exception):
                 raise out
-            else:
-                mean_ += out
+            mean_ += out
 
         mean_ /= SIZE * SIZE
 

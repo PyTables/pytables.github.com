@@ -8,23 +8,22 @@ Installation
     -- Albert Einstein
 
 
-The Python Distutils are used to build and install PyTables, so it is fairly
+The Python setuptools are used to build and install PyTables, so it is fairly
 simple to get the application up and running. If you want to install the
 package from sources you can go on reading to the next section.
 
 However, if you want to go straight to binaries that 'just work' for the main
 platforms (Linux, Mac OSX and Windows), you might want to use the excellent
-Anaconda_, ActivePython_, Canopy_ distributions.  PyTables usually distributes
-its own Windows binaries too; go :ref:`binaryInstallationDescr` for
-instructions.
-Finally `Christoph Gohlke`_ also maintains an excellent suite of a variety of
-binary packages for Windows at his site.
+conda_, mamba_, pixi_ package/environment managers.
+PyTables usually distributes its own binary wheel packages too; see
+:ref:`binaryInstallationDescr` for instructions.
 
-.. _Anaconda: https://store.continuum.io/cshop/anaconda/
-.. _Canopy: https://www.enthought.com/products/canopy/
-.. _ActivePython: https://www.activestate.com/activepython/downloads
-.. _`Christoph Gohlke`: http://www.lfd.uci.edu/~gohlke/pythonlibs/
+.. _conda: https://docs.conda.io
+.. _mamba: https://mamba.readthedocs.io
+.. _pixi: https://pixi.prefix.dev
 
+
+.. _pytables-installation-from-source:
 
 Installation from source
 ------------------------
@@ -60,21 +59,21 @@ If you don't, fetch and install them before proceeding.
 .. Keep system packages in sync with build jobs in `.github/workflows/*.yml`.
 
 * Python_ >= 3.11
-* HDF5_ >= 1.10.5 (although 1.14.0 or later is strongly recommended)
-* Cython_ >= 3.0.11
-* NumPy_ >= 1.25
+* HDF5_ >= 1.10.5 (although 2.1 or later is strongly recommended)
+* Cython_ >= 3.2
+* NumPy_ >= 2.0
 * Numexpr_ >= 2.6.2
 * packaging_
 * py-cpuinfo_
-* c-blosc_ >= 1.11.1 (sources are bundled with PyTables sources but the user can
+* c-blosc_ >= 1.17 (sources are bundled with PyTables sources but the user can
   use an external version of sources using the :envvar:`BLOSC_DIR` environment
   variable or the `--blosc` flag of the :file:`setup.py`)
 * Either
-   * python-blosc2_ >= 2.3.0, this is the Python wheel containing *both* the
+   * python-blosc2_ >= 3.2.0, this is the Python wheel containing *both* the
      C-Blosc2 libs and headers (>= 2.11.0), as well as the Python wrapper for
      Blosc2 (not currently used, but it might be in the future), or
    * A standalone installation of the c-blosc2_ library (>= 2.11.0) including
-     the headers.  The latter are usually provided by Linux distribtions in a
+     the headers.  The latter are usually provided by Linux distributions in a
      package named `blosc2-devel`, `libblosc2-dev`, or similar.
 
 .. _Python: http://www.python.org
@@ -88,9 +87,13 @@ If you don't, fetch and install them before proceeding.
 .. _python-blosc2: https://github.com/Blosc/python-blosc2
 .. _c-blosc2: https://github.com/Blosc/c-blosc2
 
-Compile and install these packages (but see :ref:`prerequisitesBinInst` for
-instructions on how to install pre-compiled binaries if you are not willing
-to compile the prerequisites on Windows systems).
+Moreover, hdf5-blosc_ and hdf5-blosc2_ are vendored with the PyTables source
+code.
+
+.. _hdf5-blosc: https://github.com/Blosc/hdf5-blosc
+.. _hdf5-blosc2: https://github.com/Blosc/HDF5-Blosc2
+
+Compile and install these packages.
 
 For compression (and possibly improved performance), you will need to install
 the Zlib (see :ref:`[ZLIB] <ZLIB>`), which is also required by HDF5 as well.
@@ -196,7 +199,7 @@ the relevant header files and libraries.
     most of the following libraries from the GnuWin32 project (see
     :ref:`[GNUWIN32] <GNUWIN32>`).  In case you cannot find the LZO binaries
     in the GnuWin32 repository, you can find them at
-    http://sourceforge.net/projects/pytables/files/lzo-win.
+    https://sourceforge.net/projects/pytables/files/lzo-win.
     Once you have installed the prerequisites, setup.py needs to know where
     the necessary library *stub* (.lib) and *header* (.h) files are installed.
     You can set the path to the include and dll directories for the HDF5
@@ -206,7 +209,7 @@ the relevant header files and libraries.
     :envvar:`BLOSC2_DIR` environment variables to the path to the particular
     resource.  For example::
 
-        set HDF5_DIR=c:\\stuff\\hdf5-1.10.2-32bit-VS2008-IVF101\\release
+        set HDF5_DIR=c:\\stuff\\hdf5-1.14.2-32bit-VS2008-IVF101\\release
         set BLOSC_DIR=c:\\Program Files (x86)\\Blosc
         set LZO_DIR=c:\\Program Files (x86)\\GnuWin32
         set BZIP2_DIR=c:\\Program Files (x86)\\GnuWin32
@@ -216,7 +219,7 @@ the relevant header files and libraries.
     setup.py command line.
     For example::
 
-        --hdf5=c:\\stuff\\hdf5-1.10.1-32bit-VS2008-IVF101\\release
+        --hdf5=c:\\stuff\\hdf5-1.14.1-32bit-VS2008-IVF101\\release
         --blosc=c:\\Program Files (x86)\\Blosc
         --lzo=c:\\Program Files (x86)\\GnuWin32
         --bzip2=c:\\Program Files (x86)\\GnuWin32
@@ -308,13 +311,9 @@ you can proceed with the PyTables package itself.
    **Unix**
       In the sh shell and its variants::
 
-        $ cd build/lib.linux-x86_64-3.3
-        $ env PYTHONPATH=. python3 tables/tests/test_all.py
-
-      or, if you prefer::
-
-        $ cd build/lib.linux-x86_64-3.3
-        $ env PYTHONPATH=. python3 -c "import tables; tables.test()"
+        $ cd build/lib.linux-x86_64-3.14
+        $ ln -s ../../tests
+        $ env PYTHONPATH=. python3 tests/test_all.py
 
       .. note::
 
@@ -324,7 +323,7 @@ you can proceed with the PyTables package itself.
           some path before existing ones, then the safest syntax to use is
           the following::
 
-            $ env PYTHONPATH=.${PYTHONPATH:+:$PYTHONPATH} python3 tables/tests/test_all.py
+            $ env PYTHONPATH=.${PYTHONPATH:+:$PYTHONPATH} python3 tests/test_all.py
 
           Please refer to your :program:`sh` documentation for details.
 
@@ -332,15 +331,10 @@ you can proceed with the PyTables package itself.
 
       Open the command prompt (cmd.exe or command.com) and type::
 
-        > cd build\\lib.linux-x86_64-2.7
+        > cd build\\lib.linux-x86_64-3.13
+        > xcopy /E /I /H /Y ..\\..\\tests tests
         > set PYTHONPATH=.;%PYTHONPATH%
         > python3 tables\\tests\\test_all.py
-
-      or::
-
-        > cd build\\lib.linux-x86_64-2.7
-        > set PYTHONPATH=.;%PYTHONPATH%
-        > python3 -c "import tables; tables.test()"
 
    Both commands do the same thing, but the latter still works on an already
    installed PyTables (so, there is no need to set the :envvar:`PYTHONPATH`
@@ -354,24 +348,24 @@ you can proceed with the PyTables package itself.
    specify it::
 
       # change to backslashes for win
-      $ python3 tables/tests/test_types.py -v
+      $ python3 tests/test_types.py -v
 
    You have other options to pass to the :file:`test_all.py` driver::
 
       # change to backslashes for win
-      $ python3 tables/tests/test_all.py --heavy
+      $ python3 tests/test_all.py --heavy
 
    The command above runs every test in the test unit. Beware, it can take a
    lot of time, CPU and memory resources to complete::
 
       # change to backslashes for win
-      $ python3 tables/tests/test_all.py --print-versions
+      $ python3 tests/test_all.py --print-versions
 
    The command above shows the versions for all the packages that PyTables
    relies on. Please be sure to include this when reporting bugs::
 
       # only under Linux 2.6.x
-      $ python3 tables/tests/test_all.py --show-memory
+      $ python3 tests/test_all.py --show-memory
 
    The command above prints out the evolution of the memory consumption after
    each test module completion. It's useful for locating memory leaks in
@@ -379,7 +373,7 @@ you can proceed with the PyTables package itself.
    And last, but not least, in case a test fails, please run the failing test
    module again and enable the verbose output::
 
-      $ python3 tables/tests/test_<module>.py -v verbose
+      $ python3 tests/test_<module>.py -v verbose
 
    and, very important, obtain your PyTables version information by using the
    `--print-versions` flag (see above) and send back both outputs to
@@ -514,39 +508,19 @@ be installed by the user.
 
 .. _binaryInstallationDescr:
 
-Binary installation (Windows)
------------------------------
+Binary installation
+-------------------
 
-This section is intended for installing precompiled binaries on Windows
-platforms. Binaries are distribution in wheel format, which can be downloaded
-and installed using pip as described above. You may also find it useful for
-instructions on how to install *binary prerequisites* even if you want to
-compile PyTables itself on Windows.
+This section is intended for installing precompiled binaries.
+Binaries are distribution in wheel format, which can be downloaded and
+installed using pip as described above.
 
-.. _prerequisitesBinInst:
+PyTables wheels and source distributions from version-tag, release, scheduled, and
+manual runs of the project’s GitHub Actions workflow include build provenance
+attestations. After downloading a distribution, you can verify its provenance
+with the GitHub CLI::
 
-Windows prerequisites
-~~~~~~~~~~~~~~~~~~~~~
-
-First, make sure that you have Python 3, NumPy 1.8.0 and Numexpr 2.5.2 or
-higher installed.
-
-To enable compression with the optional LZO library (see the
-:ref:`compressionIssues` for hints about how it may be used to improve
-performance), fetch and install the LZO from
-http://sourceforge.net/projects/pytables/files/lzo-win (choose v1.x for
-Windows 32-bit and v2.x for Windows 64-bit).
-Normally, you will only need to fetch that package and copy the included
-lzo1.dll/lzo2.dll file in a directory in the PATH environment variable
-(for example C:\\WINDOWS\\SYSTEM) or
-python_installation_path\\Lib\\site-packages\\tables (the last directory may
-not exist yet, so if you want to install the DLL there, you should do so
-*after* installing the PyTables package), so that it can be found by the
-PyTables extensions.
-
-Please note that PyTables has internal machinery for dealing with uninstalled
-optional compression libraries, so, you don't need to install the LZO or bzip2
-dynamic libraries if you don't want to.
+    gh attestation verify "$distribution_file" -R PyTables/PyTables
 
 
 PyTables package installation
@@ -558,19 +532,18 @@ are automatically found and installed using pip::
     $ python3 -m pip install tables
 
 If a matching wheel cannot be found for your installation, third party built wheels
-can be found e.g. at the `Unofficial Windows Binaries for Python Extension Packages
-<http://www.lfd.uci.edu/~gohlke/pythonlibs/#pytables>`_ page. Download the wheel
-matching the version of python and either the 32 or 64-bit version and install
-using pip::
+can be found e.g. at the
+`Unofficial Windows Binaries for Python Extension Packages <https://www.cgohlke.com/>`_
+page. Download the wheel matching the version of python and either the 32 or
+64-bit version and install using pip::
 
-    # python 3.6 64-bit:
-    $ python3 -m pip install tables-3.6.1-2-cp36-cp36m-win_amd64.whl
+    $ python3 -m pip install tables-3.24.1-2-cp314-cp314m-win_amd64.whl
 
 You can (and *you should*) test your installation by running the next
 commands::
 
-    >>> import tables
-    >>> tables.test()
+    >>> import tests
+    >>> tests.test()
 
 on your favorite python shell. If all the tests pass (possibly with a few
 warnings, related to the potential unavailability of LZO lib) you already have

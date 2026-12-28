@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.flavor &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.flavor &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.flavor</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,7 +92,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.flavor</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Utilities for handling different array flavors in PyTables.</span>
+<span></span><span class="sd">"""Utilities for handling different array flavors in PyTables.</span>
 
 <span class="sd">Variables</span>
 <span class="sd">=========</span>
@@ -125,84 +126,79 @@
 <span class="sd">    See the `array_of_flavor()` and `flavor_to_flavor()` functions for</span>
 <span class="sd">    friendlier interfaces to flavor conversion.</span>
 
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">VisibleDeprecationWarning</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlavorError</span><span class="p">,</span> <span class="n">FlavorWarning</span>
 
-<span class="c1"># @compatibility with numpy &lt; 1.25</span>
-<span class="k">try</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">VisibleDeprecationWarning</span>
-<span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">VisibleDeprecationWarning</span>
+<span class="n">__docformat__</span> <span class="o">=</span> <span class="s2">"reStructuredText"</span>
+<span class="sd">"""The format of documentation strings in this module."""</span>
 
-<span class="n">__docformat__</span> <span class="o">=</span> <span class="s2">&quot;reStructuredText&quot;</span>
-<span class="sd">&quot;&quot;&quot;The format of documentation strings in this module.&quot;&quot;&quot;</span>
+<span class="n">FlavorType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">]</span>
 
-<span class="n">FlavorType</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;python&quot;</span><span class="p">]</span>
-
-<span class="n">internal_flavor</span><span class="p">:</span> <span class="n">FlavorType</span> <span class="o">=</span> <span class="s2">&quot;numpy&quot;</span>
-<span class="sd">&quot;&quot;&quot;The flavor used internally by PyTables.&quot;&quot;&quot;</span>
+<span class="n">internal_flavor</span><span class="p">:</span> <span class="n">FlavorType</span> <span class="o">=</span> <span class="s2">"numpy"</span>
+<span class="sd">"""The flavor used internally by PyTables."""</span>
 
 <span class="c1"># This is very slightly slower than a set for a small number of values</span>
 <span class="c1"># in terms of (infrequent) lookup time, but allows `flavor_of()`</span>
 <span class="c1"># (which may be called much more frequently) to check for flavors in</span>
 <span class="c1"># order, beginning with the most common one.</span>
 <span class="n">all_flavors</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># filled as flavors are registered</span>
-<span class="sd">&quot;&quot;&quot;List of all flavors available to PyTables.&quot;&quot;&quot;</span>
+<span class="sd">"""List of all flavors available to PyTables."""</span>
 
 <span class="n">alias_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">FlavorType</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># filled as flavors are registered</span>
-<span class="sd">&quot;&quot;&quot;Maps old flavor names to the most similar current flavor.&quot;&quot;&quot;</span>
+<span class="sd">"""Maps old flavor names to the most similar current flavor."""</span>
 
 <span class="n">description_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># filled as flavors are registered</span>
-<span class="sd">&quot;&quot;&quot;Maps flavors to short descriptions of their supported objects.&quot;&quot;&quot;</span>
+<span class="sd">"""Maps flavors to short descriptions of their supported objects."""</span>
 
 <span class="c1"># filled as flavors are registered</span>
 <span class="n">identifier_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">FlavorType</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="sd">&quot;&quot;&quot;Maps flavors to functions that can identify their objects.</span>
+<span class="sd">"""Maps flavors to functions that can identify their objects.</span>
 
 <span class="sd">The function associated with a given flavor will return a true value</span>
 <span class="sd">if the object passed to it can be identified as being of that flavor.</span>
 
 <span class="sd">See the `flavor_of()` function for a friendlier interface to flavor</span>
 <span class="sd">identification.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 <span class="c1"># filled as flavors are registered</span>
 <span class="n">converter_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">,</span> <span class="n">FlavorType</span><span class="p">],</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="sd">&quot;&quot;&quot;Maps (source, destination) flavor pairs to converter functions.</span>
+<span class="sd">"""Maps (source, destination) flavor pairs to converter functions.</span>
 
 <span class="sd">Converter functions get an array of the source flavor and return an</span>
 <span class="sd">array of the destination flavor.</span>
 
 <span class="sd">See the `array_of_flavor()` and `flavor_to_flavor()` functions for</span>
 <span class="sd">friendlier interfaces to flavor conversion.</span>
-<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">"""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_flavor</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Raise a ``FlavorError`` if the `flavor` is not valid.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Raise a ``FlavorError`` if the `flavor` is not valid."""</span>
     <span class="k">if</span> <span class="n">flavor</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">:</span>
-        <span class="n">available_flavs</span> <span class="o">=</span> <span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flav</span> <span class="k">for</span> <span class="n">flav</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">)</span>
+        <span class="n">available_flavs</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">flav</span> <span class="k">for</span> <span class="n">flav</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">)</span>
         <span class="k">raise</span> <span class="n">FlavorError</span><span class="p">(</span>
-            <span class="s2">&quot;flavor ``</span><span class="si">%s</span><span class="s2">`` is unsupported or unavailable; &quot;</span>
-            <span class="s2">&quot;available flavors in this system are: </span><span class="si">%s</span><span class="s2">&quot;</span>
-            <span class="o">%</span> <span class="p">(</span><span class="n">flavor</span><span class="p">,</span> <span class="n">available_flavs</span><span class="p">)</span>
+            <span class="sa">f</span><span class="s2">"flavor ``</span><span class="si">{</span><span class="n">flavor</span><span class="si">}</span><span class="s2">`` is unsupported or unavailable; "</span>
+            <span class="sa">f</span><span class="s2">"available flavors in this system are: </span><span class="si">{</span><span class="n">available_flavs</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">array_of_flavor2</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">src_flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">:</span> <span class="n">FlavorType</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a version of the given `array` in a different flavor.</span>
+<span class="w">    </span><span class="sd">"""Get a version of the given `array` in a different flavor.</span>
 
 <span class="sd">    The input `array` must be of the given `src_flavor`, and the</span>
 <span class="sd">    returned array will be of the indicated `dst_flavor`.  Both</span>
@@ -212,13 +208,12 @@
 
 <span class="sd">    If the conversion is not supported, a ``FlavorError`` is raised.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">convkey</span> <span class="o">=</span> <span class="p">(</span><span class="n">src_flavor</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">convkey</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">converter_map</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">FlavorError</span><span class="p">(</span>
-            <span class="s2">&quot;conversion from flavor ``</span><span class="si">%s</span><span class="s2">`` to flavor ``</span><span class="si">%s</span><span class="s2">`` &quot;</span>
-            <span class="s2">&quot;is unsupported or unavailable in this system&quot;</span>
-            <span class="o">%</span> <span class="p">(</span><span class="n">src_flavor</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">)</span>
+            <span class="sa">f</span><span class="s2">"conversion from flavor ``</span><span class="si">{</span><span class="n">src_flavor</span><span class="si">}</span><span class="s2">`` to flavor "</span>
+            <span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">dst_flavor</span><span class="si">}</span><span class="s2">`` is unsupported or unavailable in this system"</span>
         <span class="p">)</span>
 
     <span class="n">convfunc</span> <span class="o">=</span> <span class="n">converter_map</span><span class="p">[</span><span class="n">convkey</span><span class="p">]</span>
@@ -228,7 +223,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">flavor_to_flavor</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">src_flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">:</span> <span class="n">FlavorType</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a version of the given `array` in a different flavor.</span>
+<span class="w">    </span><span class="sd">"""Get a version of the given `array` in a different flavor.</span>
 
 <span class="sd">    The input `array` must be of the given `src_flavor`, and the</span>
 <span class="sd">    returned array will be of the indicated `dst_flavor` (see below</span>
@@ -239,14 +234,15 @@
 <span class="sd">    If the conversion is not supported, a `FlavorWarning` is issued</span>
 <span class="sd">    and the input `array` is returned as is.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">array_of_flavor2</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">src_flavor</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">FlavorError</span> <span class="k">as</span> <span class="n">fe</span><span class="p">:</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">&quot;</span><span class="si">%s</span><span class="s2">; returning an object of the ``</span><span class="si">%s</span><span class="s2">`` flavor instead&quot;</span>
-            <span class="o">%</span> <span class="p">(</span><span class="n">fe</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">src_flavor</span><span class="p">),</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">fe</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">; returning an object of the ``</span><span class="si">{</span><span class="n">src_flavor</span><span class="si">}</span><span class="s2">`` "</span>
+            <span class="s2">"flavor instead"</span><span class="p">,</span>
             <span class="n">FlavorWarning</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">array</span>
 
@@ -254,66 +250,66 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">internal_to_flavor</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">:</span> <span class="n">FlavorType</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a version of the given `array` in a different `dst_flavor`.</span>
+<span class="w">    </span><span class="sd">"""Get a version of the given `array` in a different `dst_flavor`.</span>
 
 <span class="sd">    The input `array` must be of the internal flavor, and the returned</span>
 <span class="sd">    array will be of the given `dst_flavor`.  See `flavor_to_flavor()`</span>
 <span class="sd">    for more information.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">flavor_to_flavor</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">internal_flavor</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">array_as_internal</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">src_flavor</span><span class="p">:</span> <span class="n">FlavorType</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a version of the given `array` in the internal flavor.</span>
+<span class="w">    </span><span class="sd">"""Get a version of the given `array` in the internal flavor.</span>
 
 <span class="sd">    The input `array` must be of the given `src_flavor`, and the</span>
 <span class="sd">    returned array will be of the internal flavor.</span>
 
 <span class="sd">    If the conversion is not supported, a ``FlavorError`` is raised.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">array_of_flavor2</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">src_flavor</span><span class="p">,</span> <span class="n">internal_flavor</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">flavor_of</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FlavorType</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Identify the flavor of a given `array`.</span>
+<span class="w">    </span><span class="sd">"""Identify the flavor of a given `array`.</span>
 
 <span class="sd">    If the `array` can not be matched with any flavor, a ``TypeError``</span>
 <span class="sd">    is raised.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">identifier_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">](</span><span class="n">array</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">flavor</span>
     <span class="n">type_name</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">array</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
-    <span class="n">supported_descs</span> <span class="o">=</span> <span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">description_map</span><span class="p">[</span><span class="n">fl</span><span class="p">]</span> <span class="k">for</span> <span class="n">fl</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">)</span>
+    <span class="n">supported_descs</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">description_map</span><span class="p">[</span><span class="n">fl</span><span class="p">]</span> <span class="k">for</span> <span class="n">fl</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">)</span>
     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-        <span class="s2">&quot;objects of type ``</span><span class="si">%s</span><span class="s2">`` are not supported in this context, sorry; &quot;</span>
-        <span class="s2">&quot;supported objects are: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">type_name</span><span class="p">,</span> <span class="n">supported_descs</span><span class="p">)</span>
+        <span class="sa">f</span><span class="s2">"objects of type ``</span><span class="si">{</span><span class="n">type_name</span><span class="si">}</span><span class="s2">`` are not supported in this context, "</span>
+        <span class="sa">f</span><span class="s2">"sorry; supported objects are: </span><span class="si">{</span><span class="n">supported_descs</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">array_of_flavor</span><span class="p">(</span>
     <span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="n">dst_flavor</span><span class="p">:</span> <span class="n">FlavorType</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get a version of the given `array` in a different `dst_flavor`.</span>
+<span class="w">    </span><span class="sd">"""Get a version of the given `array` in a different `dst_flavor`.</span>
 
 <span class="sd">    The flavor of the input `array` is guessed, and the returned array</span>
 <span class="sd">    will be of the given `dst_flavor`.</span>
 
 <span class="sd">    If the conversion is not supported, a ``FlavorError`` is raised.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="n">array_of_flavor2</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">flavor_of</span><span class="p">(</span><span class="n">array</span><span class="p">),</span> <span class="n">dst_flavor</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="restrict_flavors">
 <a class="viewcode-back" href="../../usersguide/libref/top_level.html#tables.restrict_flavors">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">restrict_flavors</span><span class="p">(</span><span class="n">keep</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">,))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Disable all flavors except those in keep.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">restrict_flavors</span><span class="p">(</span><span class="n">keep</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">FlavorType</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"python"</span><span class="p">,))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Disable all flavors except those in keep.</span>
 
 <span class="sd">    Providing an empty keep sequence implies disabling all flavors (but the</span>
 <span class="sd">    internal one).  If the sequence is not specified, only optional flavors are</span>
@@ -321,7 +317,7 @@
 
 <span class="sd">    .. important:: Once you disable a flavor, it can not be enabled again.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">remove</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">all_flavors</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">keep</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="n">internal_flavor</span><span class="p">}</span>
     <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">remove</span><span class="p">:</span>
         <span class="n">_disable_flavor</span><span class="p">(</span><span class="n">flavor</span><span class="p">)</span></div>
@@ -333,33 +329,33 @@
 <span class="c1"># The order in which flavors appear in `all_flavors` determines the</span>
 <span class="c1"># order in which they will be tested for by `flavor_of()`, so place</span>
 <span class="c1"># most frequent flavors first.</span>
-<span class="n">all_flavors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;numpy&quot;</span><span class="p">)</span>  <span class="c1"># this is the internal flavor</span>
+<span class="n">all_flavors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"numpy"</span><span class="p">)</span>  <span class="c1"># this is the internal flavor</span>
 
-<span class="n">all_flavors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;python&quot;</span><span class="p">)</span>  <span class="c1"># this is always supported</span>
+<span class="n">all_flavors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"python"</span><span class="p">)</span>  <span class="c1"># this is always supported</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_register_aliases</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Register aliases of *available* flavors.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Register aliases of *available* flavors."""</span>
     <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">:</span>
-        <span class="n">aliases</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s2">&quot;_</span><span class="si">%s</span><span class="s2">_aliases&quot;</span> <span class="o">%</span> <span class="n">flavor</span><span class="p">)</span>
+        <span class="n">aliases</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">flavor</span><span class="si">}</span><span class="s2">_aliases"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">alias</span> <span class="ow">in</span> <span class="n">aliases</span><span class="p">:</span>
             <span class="n">alias_map</span><span class="p">[</span><span class="n">alias</span><span class="p">]</span> <span class="o">=</span> <span class="n">flavor</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_register_descriptions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Register descriptions of *available* flavors.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Register descriptions of *available* flavors."""</span>
     <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">:</span>
-        <span class="n">description_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s2">&quot;_</span><span class="si">%s</span><span class="s2">_desc&quot;</span> <span class="o">%</span> <span class="n">flavor</span><span class="p">)</span>
+        <span class="n">description_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_</span><span class="si">{</span><span class="n">flavor</span><span class="si">}</span><span class="s2">_desc"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_register_identifiers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Register identifier functions of *available* flavors.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Register identifier functions of *available* flavors."""</span>
     <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">all_flavors</span><span class="p">:</span>
-        <span class="n">identifier_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="s2">&quot;_is_</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">flavor</span><span class="p">)</span>
+        <span class="n">identifier_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_is_</span><span class="si">{</span><span class="n">flavor</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_register_converters</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Register converter functions between *available* flavors.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Register converter functions between *available* flavors."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">identity</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">array</span>
@@ -372,7 +368,7 @@
             <span class="c1"># contiguous).  Otherwise, an identity function is used.</span>
             <span class="n">convfunc</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">convfunc</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;_conv_</span><span class="si">{</span><span class="n">src_flavor</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">dst_flavor</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">convfunc</span> <span class="o">=</span> <span class="nb">eval</span><span class="p">(</span><span class="sa">f</span><span class="s2">"_conv_</span><span class="si">{</span><span class="n">src_flavor</span><span class="si">}</span><span class="s2">_to_</span><span class="si">{</span><span class="n">dst_flavor</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">NameError</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">src_flavor</span> <span class="o">==</span> <span class="n">dst_flavor</span><span class="p">:</span>
                     <span class="n">convfunc</span> <span class="o">=</span> <span class="n">identity</span>
@@ -381,7 +377,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_register_all</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Register all *available* flavors.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Register all *available* flavors."""</span>
     <span class="n">_register_aliases</span><span class="p">()</span>
     <span class="n">_register_descriptions</span><span class="p">()</span>
     <span class="n">_register_identifiers</span><span class="p">()</span>
@@ -389,7 +385,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_deregister_aliases</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deregister aliases of a given `flavor` (no checks).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Deregister aliases of a given `flavor` (no checks)."""</span>
     <span class="n">rm_aliases</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">an_alias</span><span class="p">,</span> <span class="n">a_flavor</span> <span class="ow">in</span> <span class="n">alias_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="k">if</span> <span class="n">a_flavor</span> <span class="o">==</span> <span class="n">flavor</span><span class="p">:</span>
@@ -399,17 +395,17 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_deregister_description</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deregister description of a given `flavor` (no checks).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Deregister description of a given `flavor` (no checks)."""</span>
     <span class="k">del</span> <span class="n">description_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_deregister_identifier</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deregister identifier function of a given `flavor` (no checks).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Deregister identifier function of a given `flavor` (no checks)."""</span>
     <span class="k">del</span> <span class="n">identifier_map</span><span class="p">[</span><span class="n">flavor</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_deregister_converters</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Deregister converter functions of a given `flavor` (no checks).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Deregister converter functions of a given `flavor` (no checks)."""</span>
     <span class="n">rm_flavor_pairs</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">flavor_pair</span> <span class="ow">in</span> <span class="n">converter_map</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="n">flavor_pair</span><span class="p">:</span>
@@ -419,7 +415,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_disable_flavor</span><span class="p">(</span><span class="n">flavor</span><span class="p">:</span> <span class="n">FlavorType</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Completely disable the given `flavor` (no checks).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Completely disable the given `flavor` (no checks)."""</span>
     <span class="n">_deregister_aliases</span><span class="p">(</span><span class="n">flavor</span><span class="p">)</span>
     <span class="n">_deregister_description</span><span class="p">(</span><span class="n">flavor</span><span class="p">)</span>
     <span class="n">_deregister_identifier</span><span class="p">(</span><span class="n">flavor</span><span class="p">)</span>
@@ -429,15 +425,15 @@
 
 <span class="c1"># Implementation of flavors</span>
 <span class="n">_python_aliases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">&quot;List&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;Tuple&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;Int&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;Float&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;String&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;VLString&quot;</span><span class="p">,</span>
-    <span class="s2">&quot;Object&quot;</span><span class="p">,</span>
+    <span class="s2">"List"</span><span class="p">,</span>
+    <span class="s2">"Tuple"</span><span class="p">,</span>
+    <span class="s2">"Int"</span><span class="p">,</span>
+    <span class="s2">"Float"</span><span class="p">,</span>
+    <span class="s2">"String"</span><span class="p">,</span>
+    <span class="s2">"VLString"</span><span class="p">,</span>
+    <span class="s2">"Object"</span><span class="p">,</span>
 <span class="p">]</span>
-<span class="n">_python_desc</span> <span class="o">=</span> <span class="s2">&quot;homogeneous list or tuple, &quot;</span> <span class="s2">&quot;integer, float, complex or bytes&quot;</span>
+<span class="n">_python_desc</span> <span class="o">=</span> <span class="s2">"homogeneous list or tuple, integer, float, complex or bytes"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_python</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -445,21 +441,21 @@
 
 
 <span class="n">_numpy_aliases</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">_numpy_desc</span> <span class="o">=</span> <span class="s2">&quot;NumPy array, record or scalar&quot;</span>
+<span class="n">_numpy_desc</span> <span class="o">=</span> <span class="s2">"NumPy array, record or scalar"</span>
 
 
-<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="s2">&quot;1.19.0&quot;</span><span class="p">):</span>
+<span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">np</span><span class="o">.</span><span class="n">lib</span><span class="o">.</span><span class="n">NumpyVersion</span><span class="p">(</span><span class="s2">"1.19.0"</span><span class="p">):</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">toarray</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert the input to a numpy array if needed.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Convert the input to a numpy array if needed."""</span>
         <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">&quot;error&quot;</span><span class="p">)</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-            <span class="k">except</span> <span class="n">VisibleDeprecationWarning</span><span class="p">:</span>
+            <span class="k">except</span> <span class="n">VisibleDeprecationWarning</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">&quot;cannot guess the desired dtype from the input&quot;</span>
-                <span class="p">)</span>
+                    <span class="s2">"cannot guess the desired dtype from the input"</span>
+                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
         <span class="k">return</span> <span class="n">array</span>
 
@@ -474,16 +470,16 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_numpy_contiguous</span><span class="p">(</span>
     <span class="n">convfunc</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Decorate `convfunc` to return a *contiguous* NumPy array.</span>
+<span class="w">    </span><span class="sd">"""Decorate `convfunc` to return a *contiguous* NumPy array.</span>
 
 <span class="sd">    Note: When arrays are 0-strided, the copy is avoided.  This allows</span>
 <span class="sd">    to use `array` to still carry info about the dtype and shape.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">conv_to_numpy</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="n">nparr</span> <span class="o">=</span> <span class="n">convfunc</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
         <span class="k">if</span> <span class="p">(</span>
-            <span class="nb">hasattr</span><span class="p">(</span><span class="n">nparr</span><span class="p">,</span> <span class="s2">&quot;flags&quot;</span><span class="p">)</span>
+            <span class="nb">hasattr</span><span class="p">(</span><span class="n">nparr</span><span class="p">,</span> <span class="s2">"flags"</span><span class="p">)</span>
             <span class="ow">and</span> <span class="ow">not</span> <span class="n">nparr</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">contiguous</span>
             <span class="ow">and</span> <span class="nb">sum</span><span class="p">(</span><span class="n">nparr</span><span class="o">.</span><span class="n">strides</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span>
         <span class="p">):</span>
@@ -500,11 +496,11 @@
     <span class="c1"># Passes contiguous arrays through and converts scalars into</span>
     <span class="c1"># scalar arrays.</span>
     <span class="n">nparr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;U&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"U"</span><span class="p">:</span>
         <span class="c1"># from Python 3 loads of common strings are disguised as Unicode</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># try to convert to basic &#39;S&#39; type</span>
-            <span class="k">return</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;S&quot;</span><span class="p">)</span>
+            <span class="c1"># try to convert to basic 'S' type</span>
+            <span class="k">return</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"S"</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">UnicodeEncodeError</span><span class="p">:</span>
             <span class="k">pass</span>
             <span class="c1"># pass on true Unicode arrays downstream in case it can be</span>
@@ -512,14 +508,64 @@
     <span class="k">return</span> <span class="n">nparr</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">convert_datetime</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert `array` to the datetime `dtype`, but only if it is exact.</span>
+
+<span class="sd">    NumPy silently truncates the values that need a finer unit, and wraps</span>
+<span class="sd">    around the ones that are out of range.  It also does that when it looks</span>
+<span class="sd">    for a common unit, so the items of lists are converted one by one.</span>
+<span class="sd">    Strings are refused because NumPy parses them with the same problems.</span>
+
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="n">convert_datetime</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">dtype</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">array</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">array</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="s2">"NaT"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="s2">"to_datetime64"</span><span class="p">):</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">array</span><span class="o">.</span><span class="n">to_datetime64</span><span class="p">()</span>  <span class="c1"># pandas, NumPy ignores its nanoseconds</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">datetime</span><span class="o">.</span><span class="n">date</span><span class="p">):</span>
+        <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">datetime64</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
+
+    <span class="n">nparr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="n">dtype</span> <span class="ow">or</span> <span class="n">nparr</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"O"</span> <span class="ow">and</span> <span class="n">nparr</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">items</span> <span class="o">=</span> <span class="n">convert_datetime</span><span class="p">(</span><span class="n">nparr</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">dtype</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">items</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">nparr</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="s2">"iu"</span><span class="p">:</span>  <span class="c1"># already in the final unit</span>
+        <span class="n">integers</span> <span class="o">=</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"int64"</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">integers</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
+        <span class="n">exact</span> <span class="o">=</span> <span class="n">integers</span> <span class="o">==</span> <span class="n">nparr</span>
+    <span class="k">elif</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"M"</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">)</span>
+            <span class="n">exact</span> <span class="o">=</span> <span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span> <span class="o">==</span> <span class="n">nparr</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isnat</span><span class="p">(</span><span class="n">nparr</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">OverflowError</span><span class="p">:</span>  <span class="c1"># the units are too different</span>
+            <span class="n">exact</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"``</span><span class="si">{</span><span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">`` values can not be stored as ``</span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2">``; "</span>
+            <span class="s2">"please convert them to datetime64 first"</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">exact</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"some ``</span><span class="si">{</span><span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">`` values can not be represented exactly "</span>
+            <span class="sa">f</span><span class="s2">"as ``</span><span class="si">{</span><span class="n">dtype</span><span class="si">}</span><span class="s2">``"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
 <span class="nd">@_numpy_contiguous</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_conv_python_to_numpy</span><span class="p">(</span><span class="n">array</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
     <span class="n">nparr</span> <span class="o">=</span> <span class="n">toarray</span><span class="p">(</span><span class="n">array</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;U&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"M"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">convert_datetime</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nparr</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"U"</span><span class="p">:</span>
         <span class="c1"># from Python 3 loads of common strings are disguised as Unicode</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># try to convert to basic &#39;S&#39; type</span>
-            <span class="k">return</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;S&quot;</span><span class="p">)</span>
+            <span class="c1"># try to convert to basic 'S' type</span>
+            <span class="k">return</span> <span class="n">nparr</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">"S"</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">UnicodeEncodeError</span><span class="p">:</span>
             <span class="k">pass</span>
             <span class="c1"># pass on true Unicode arrays downstream in case it can be</span>
@@ -539,17 +585,6 @@
 
 <span class="c1"># Now register everything related with *available* flavors.</span>
 <span class="n">_register_all</span><span class="p">()</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_test</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Run ``doctest`` on this module.&quot;&quot;&quot;</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">doctest</span>
-
-    <span class="n">doctest</span><span class="o">.</span><span class="n">testmod</span><span class="p">()</span>
-
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-    <span class="n">_test</span><span class="p">()</span>
 </pre></div>
 
            </div>
@@ -559,7 +594,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

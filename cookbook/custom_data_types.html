@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Using your own custom data types &mdash; PyTables 3.11.1 documentation</title>
+  <title>Using your own custom data types &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -74,7 +74,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../project_pointers.html">Project pointers</a></li>
@@ -109,92 +109,36 @@
              
   <section id="using-your-own-custom-data-types">
 <h1>Using your own custom data types<a class="headerlink" href="#using-your-own-custom-data-types" title="Link to this heading"></a></h1>
-<p>You can make your own data types by subclassing Table (or other PyTables types,
-such as <a class="reference internal" href="../usersguide/libref/hierarchy_classes.html#tables.Leaf" title="tables.Leaf"><code class="xref py py-class docutils literal notranslate"><span class="pre">tables.Leaf</span></code></a>).
-This can be useful for storing a specialized type of data or presenting a
-customized API.</p>
-<p>Submitted by Kevin R. Thornton.</p>
+<p>A <a class="reference internal" href="../usersguide/libref/declarative_classes.html#tables.IsDescription" title="tables.IsDescription"><code class="xref py py-class docutils literal notranslate"><span class="pre">tables.IsDescription</span></code></a> defines the columns in a table. If you also
+want table-specific methods, subclass <a class="reference internal" href="../usersguide/libref/structured_storage.html#tables.Table" title="tables.Table"><code class="xref py py-class docutils literal notranslate"><span class="pre">tables.Table</span></code></a> and give the
+subclass a unique <code class="docutils literal notranslate"><span class="pre">_c_classid</span></code>. PyTables stores this identifier in the
+table’s <code class="docutils literal notranslate"><span class="pre">CLASS</span></code> attribute and uses it to select the class when reopening
+the table. The class definition must have been imported in the process
+reading the file; the Python code is not stored in the file.</p>
+<p>For example, the following subclass adds a method for reading a column.
+Create the table with the subclass constructor, not with
+<a class="reference internal" href="../usersguide/libref/file_class.html#tables.File.create_table" title="tables.File.create_table"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tables.File.create_table()</span></code></a>, which creates an ordinary table:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tb</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">tables</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tables</span><span class="w"> </span><span class="kn">import</span> <span class="n">File</span><span class="p">,</span> <span class="n">Table</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tables.file</span><span class="w"> </span><span class="kn">import</span> <span class="n">_checkfilters</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MeasurementTable</span><span class="p">(</span><span class="n">tb</span><span class="o">.</span><span class="n">Table</span><span class="p">):</span>
+    <span class="n">_c_classid</span> <span class="o">=</span> <span class="s2">"MEASUREMENT_TABLE"</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">tables.parameters</span><span class="w"> </span><span class="kn">import</span> <span class="n">EXPECTED_ROWS_TABLE</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_values</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="s2">"value"</span><span class="p">)</span>
 
+<span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="mf">5.0</span><span class="p">,),</span> <span class="p">(</span><span class="mf">7.0</span><span class="p">,)],</span> <span class="n">dtype</span><span class="o">=</span><span class="p">[(</span><span class="s2">"value"</span><span class="p">,</span> <span class="s2">"f8"</span><span class="p">)])</span>
+<span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s2">"measurements.h5"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
+    <span class="n">measurements</span> <span class="o">=</span> <span class="n">MeasurementTable</span><span class="p">(</span><span class="n">h5file</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s2">"readings"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">measurements</span><span class="o">.</span><span class="n">read_values</span><span class="p">(),</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">])</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">DerivedFromTable</span><span class="p">(</span><span class="n">Table</span><span class="p">):</span>
-    <span class="n">_c_classId</span> <span class="o">=</span> <span class="s1">&#39;DerivedFromTable&#39;</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parentNode</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">title</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">expectedrows</span><span class="o">=</span><span class="n">EXPECTED_ROWS_TABLE</span><span class="p">,</span>
-                 <span class="n">chunkshape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">_log</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">parentNode</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span>
-                         <span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
-                         <span class="n">filters</span><span class="o">=</span><span class="n">filters</span><span class="p">,</span>
-                         <span class="n">expectedrows</span><span class="o">=</span><span class="n">expectedrows</span><span class="p">,</span>
-                         <span class="n">chunkshape</span><span class="o">=</span><span class="n">chunkshape</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="n">byteorder</span><span class="p">,</span>
-                         <span class="n">_log</span><span class="o">=</span><span class="n">_log</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;HERE!&quot;</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">Table</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">step</span><span class="p">,</span>
-                          <span class="n">field</span><span class="o">=</span><span class="n">field</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">data</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">createDerivedFromTable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">where</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">,</span>
-                           <span class="n">filters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">expectedrows</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>
-                           <span class="n">chunkshape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                           <span class="n">createparents</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-    <span class="n">parentNode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_or_create_path</span><span class="p">(</span><span class="n">where</span><span class="p">,</span> <span class="n">createparents</span><span class="p">)</span>
-
-    <span class="n">_checkfilters</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">DerivedFromTable</span><span class="p">(</span><span class="n">parentNode</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span>
-                            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="n">filters</span><span class="p">,</span>
-                            <span class="n">expectedrows</span><span class="o">=</span><span class="n">expectedrows</span><span class="p">,</span>
-                            <span class="n">chunkshape</span><span class="o">=</span><span class="n">chunkshape</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="n">byteorder</span><span class="p">)</span>
-
-
-<span class="n">File</span><span class="o">.</span><span class="n">createDerivedFromTable</span> <span class="o">=</span> <span class="n">createDerivedFromTable</span>
-
-
-<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
-    <span class="n">x</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">&#39;x&#39;</span><span class="p">,</span><span class="nb">float</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">,</span><span class="nb">float</span><span class="p">)]</span>
-    <span class="n">h5file</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s1">&#39;tester.hdf5&#39;</span><span class="p">,</span> <span class="s1">&#39;w&#39;</span><span class="p">)</span>
-    <span class="n">mtab</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">createDerivedFromTable</span><span class="p">(</span><span class="n">h5file</span><span class="o">.</span><span class="n">root</span><span class="p">,</span> <span class="s1">&#39;random&#39;</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
-
-    <span class="n">h5file</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">mtab</span><span class="p">))</span>
-    <span class="n">mtab_read</span> <span class="o">=</span> <span class="n">mtab</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-    <span class="n">h5file</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="n">h5file</span> <span class="o">=</span> <span class="n">tables</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s1">&#39;tester.hdf5&#39;</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span>
-    <span class="n">mtab</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">random</span>
-
-    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">mtab</span><span class="p">))</span>
-    <span class="n">mtab_read2</span> <span class="o">=</span> <span class="n">mtab</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">mtab_read</span><span class="p">,</span> <span class="n">mtab_read2</span><span class="p">))</span>
+<span class="k">with</span> <span class="n">tb</span><span class="o">.</span><span class="n">open_file</span><span class="p">(</span><span class="s2">"measurements.h5"</span><span class="p">)</span> <span class="k">as</span> <span class="n">h5file</span><span class="p">:</span>
+    <span class="n">measurements</span> <span class="o">=</span> <span class="n">h5file</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">readings</span>
+    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">MeasurementTable</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">testing</span><span class="o">.</span><span class="n">assert_array_equal</span><span class="p">(</span><span class="n">measurements</span><span class="o">.</span><span class="n">read_values</span><span class="p">(),</span> <span class="p">[</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">])</span>
 </pre></div>
 </div>
-<p>There is an issue that the DerivedFromTable read function will not be called
-when the file is re-opened. The notion that the H5 file contains a derived
-object gets lost. The output shows that the read function is only called before
-the function is closed:</p>
-<dl class="simple">
-<dt>::</dt><dd><p>&lt;class ‘__main__.DerivedFromTable’&gt;
-HERE!
-&lt;class ‘tables.table.Table’&gt;
-True
-Closing remaining open files:tester.hdf5…done</p>
-</dd>
-</dl>
-<p>I ran into this because I wanted a custom read that returned a more complex
-object implemented in C++. Using pybind11, I’m easily able to write to a
-Table via a record array. I was hoping that I could read back in, construct the
-correct C++-based type, and return it. The example seems to suggest that this
-is not possible.</p>
+<p>Based on the original recipe submitted by Kevin R. Thornton.</p>
 </section>
 
 
@@ -208,7 +152,7 @@ is not possible.</p>
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

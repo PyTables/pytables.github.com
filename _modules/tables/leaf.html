@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tables.leaf &mdash; PyTables 3.11.1 documentation</title>
+  <title>tables.leaf &mdash; PyTables 3.12.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
@@ -13,9 +13,9 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=2d7d50ec"></script>
-      <script src="../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/documentation_options.js?v=1b7a0a1e"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -58,7 +58,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../cookbook/index.html">Cookbook</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../FAQ.html">FAQ</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../other_material.html">Other Material</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../MIGRATING_TO_3.x.html">Migrating from 2.x to 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration.html">Migrating from older version</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../downloads.html">Downloads</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../release_notes.html">Release Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../project_pointers.html">Project pointers</a></li>
@@ -81,6 +81,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tables.html">tables</a></li>
       <li class="breadcrumb-item active">tables.leaf</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -91,29 +92,31 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tables.leaf</h1><div class="highlight"><pre>
-<span></span><span class="sd">&quot;&quot;&quot;Here is defined the Leaf class.&quot;&quot;&quot;</span>
+<span></span><span class="sd">"""Here is defined the Leaf class."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.atom</span><span class="w"> </span><span class="kn">import</span> <span class="n">DateTime64Atom</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">byteorders</span><span class="p">,</span> <span class="n">lazyattr</span><span class="p">,</span> <span class="n">SizeType</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.flavor</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_flavor</span><span class="p">,</span> <span class="n">internal_flavor</span><span class="p">,</span> <span class="n">toarray</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">SizeType</span><span class="p">,</span> <span class="n">lazyattr</span><span class="p">,</span> <span class="n">byteorders</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.flavor</span><span class="w"> </span><span class="kn">import</span> <span class="n">toarray</span><span class="p">,</span> <span class="n">check_flavor</span><span class="p">,</span> <span class="n">internal_flavor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.flavor</span><span class="w"> </span><span class="kn">import</span> <span class="n">alias_map</span> <span class="k">as</span> <span class="n">flavor_alias_map</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Filters</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">NoSuchChunkError</span><span class="p">,</span>
-    <span class="n">NotChunkAlignedError</span><span class="p">,</span>
+    <span class="n">DataTypeWarning</span><span class="p">,</span>
     <span class="n">NotChunkedError</span><span class="p">,</span>
+    <span class="n">NoSuchChunkError</span><span class="p">,</span>
     <span class="n">PerformanceWarning</span><span class="p">,</span>
+    <span class="n">NotChunkAlignedError</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -128,27 +131,27 @@
 <span class="n">NPByteArray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">dtype</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">]]</span>
 
 <span class="c1"># ``Buffer`` requires Python &gt;= 3.12.</span>
-<span class="n">BufferLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">,</span> <span class="nb">memoryview</span><span class="p">,</span> <span class="n">NPByteArray</span><span class="p">]</span>
+<span class="n">BufferLike</span> <span class="o">=</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="nb">memoryview</span> <span class="o">|</span> <span class="n">NPByteArray</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">read_cached_cpu_info</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Load the CPU information from a cache file.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Load the CPU information from a cache file."""</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;.pytables-cpuinfo.json&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".pytables-cpuinfo.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">write_cached_cpu_info</span><span class="p">(</span><span class="n">cpu_info_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write CPU information to a cache file.&quot;&quot;&quot;</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;.pytables-cpuinfo.json&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write CPU information to a cache file."""</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">".pytables-cpuinfo.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">cpu_info_dict</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 
 
 <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_cpu_info</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a dictionary containing CPU information.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Return a dictionary containing CPU information."""</span>
     <span class="n">cached_info</span> <span class="o">=</span> <span class="n">read_cached_cpu_info</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">cached_info</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">cached_info</span>
@@ -168,7 +171,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">csformula</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the fitted chunksize for expected_mb.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Return the fitted chunksize for expected_mb."""</span>
     <span class="c1"># For a basesize of 8 KB, this will return:</span>
     <span class="c1"># 8 KB for datasets &lt;= 1 MB</span>
     <span class="c1"># 1 MB for datasets &gt;= 10 TB</span>
@@ -177,7 +180,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">limit_es</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Protection against creating too small or too large chunks.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Protection against creating too small or too large chunks."""</span>
     <span class="k">if</span> <span class="n">expected_mb</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># &lt; 1 MB</span>
         <span class="n">expected_mb</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="k">elif</span> <span class="n">expected_mb</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="o">**</span><span class="mi">7</span><span class="p">:</span>  <span class="c1"># &gt; 10 TB</span>
@@ -186,7 +189,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">calc_chunksize</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute the optimum HDF5 chunksize for I/O purposes.</span>
+<span class="w">    </span><span class="sd">"""Compute the optimum HDF5 chunksize for I/O purposes.</span>
 
 <span class="sd">    Rational: HDF5 takes the data in bunches of chunksize length to</span>
 <span class="sd">    write the on disk. A BTree in memory is used to map structures on</span>
@@ -200,21 +203,21 @@
 <span class="sd">    the memory consumed. This is based on my own experiments and, as</span>
 <span class="sd">    always, your mileage may vary.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">expected_mb</span> <span class="o">=</span> <span class="n">limit_es</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">)</span>
     <span class="n">zone</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">))</span>
     <span class="n">expected_mb</span> <span class="o">=</span> <span class="mi">10</span><span class="o">**</span><span class="n">zone</span>
     <span class="n">chunksize</span> <span class="o">=</span> <span class="n">csformula</span><span class="p">(</span><span class="n">expected_mb</span><span class="p">)</span>
-    <span class="c1"># XXX: Multiply by 8 seems optimal for sequential access</span>
+    <span class="c1"># Multiply by 8 seems optimal for sequential access</span>
     <span class="k">return</span> <span class="n">chunksize</span> <span class="o">*</span> <span class="mi">8</span>
 
 
 <div class="viewcode-block" id="ChunkInfo">
 <a class="viewcode-back" href="../../usersguide/libref/helper_classes.html#tables.ChunkInfo">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ChunkInfo</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Information about storage for a given chunk.</span>
+<span class="w">    </span><span class="sd">"""Information about storage for a given chunk.</span>
 
-<span class="sd">    It may also refer to a chunk which is within the dataset&#39;s shape but that</span>
+<span class="sd">    It may also refer to a chunk which is within the dataset's shape but that</span>
 <span class="sd">    does not exist in storage, i.e. a missing chunk.</span>
 
 <span class="sd">    An instance of this named tuple class contains the following information,</span>
@@ -244,7 +247,7 @@
 <span class="sd">        An integer which indicates the size in bytes of chunk data as it</span>
 <span class="sd">        exists in storage.  ``None`` for missing chunks.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="n">start</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">filter_mask</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
@@ -256,7 +259,7 @@
 <div class="viewcode-block" id="Leaf">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Leaf</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Abstract base class for all PyTables leaves.</span>
+<span class="w">    </span><span class="sd">"""Abstract base class for all PyTables leaves.</span>
 
 <span class="sd">    A leaf is a node (see the Node class in :class:`Node`) which hangs from a</span>
 <span class="sd">    group (see the Group class in :class:`Group`) but, unlike a group, it can</span>
@@ -304,68 +307,68 @@
 
 <span class="sd">        The shape of data in the leaf.</span>
 
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="c1"># These are a little hard to override, but so are properties.</span>
     <span class="n">attrs</span> <span class="o">=</span> <span class="n">Node</span><span class="o">.</span><span class="n">_v_attrs</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;The associated AttributeSet instance - see :ref:`AttributeSetClassDescr`</span>
-<span class="sd">    (This is an easier-to-write alias of :attr:`Node._v_attrs`.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""The associated AttributeSet instance - see :ref:`AttributeSetClassDescr`</span>
+<span class="sd">    (This is an easier-to-write alias of :attr:`Node._v_attrs`."""</span>
     <span class="n">title</span> <span class="o">=</span> <span class="n">Node</span><span class="o">.</span><span class="n">_v_title</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;A description for this node</span>
-<span class="sd">    (This is an easier-to-write alias of :attr:`Node._v_title`).&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""A description for this node</span>
+<span class="sd">    (This is an easier-to-write alias of :attr:`Node._v_title`)."""</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Name of the node.</span>
+<span class="w">        </span><span class="sd">"""Name of the node.</span>
 
 <span class="sd">        The name of this node in its parent group (This is an</span>
 <span class="sd">        easier-to-write alias of :attr:`Node._v_name`).</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_name</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">chunkshape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;HDF5 chunk size for chunked leaves (a tuple).</span>
+<span class="w">        </span><span class="sd">"""HDF5 chunk size for chunked leaves (a tuple).</span>
 
 <span class="sd">        This is read-only because you cannot change the chunk size of a</span>
 <span class="sd">        leaf once it has been created.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;_v_chunkshape&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_v_chunkshape"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">object_id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Node identifier, which may change from run to run.</span>
+<span class="w">        </span><span class="sd">"""Node identifier, which may change from run to run.</span>
 
 <span class="sd">        (This is an easier-to-write alias of :attr:`Node._v_objectid`).</span>
 
 <span class="sd">        .. versionchanged:: 3.0</span>
 <span class="sd">           The *objectID* property has been renamed into *object_id*.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_objectid</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ndim</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the number of dimensions of the leaf data.</span>
+<span class="w">        </span><span class="sd">"""Return the number of dimensions of the leaf data.</span>
 
 <span class="sd">        .. versionadded: 2.4</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 
     <span class="nd">@lazyattr</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">filters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Filters</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Filter properties for this leaf.</span>
+<span class="w">        </span><span class="sd">"""Filter properties for this leaf.</span>
 
 <span class="sd">        See Also</span>
 <span class="sd">        --------</span>
 <span class="sd">        Filters</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="n">Filters</span><span class="o">.</span><span class="n">_from_leaf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">track_times</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if the timestamps for the leaf are recorded.</span>
+<span class="w">        </span><span class="sd">"""Return True if the timestamps for the leaf are recorded.</span>
 
 <span class="sd">        If the leaf is not a dataset, this will fail with HDF5ExtError.</span>
 
@@ -374,34 +377,34 @@
 <span class="sd">        it may be more accurate to test whether the ctime for the</span>
 <span class="sd">        dataset is 0:</span>
 <span class="sd">        track_times = (leaf._get_obj_timestamps().ctime == 0)</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_obj_track_times</span><span class="p">()</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">maindim</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Dimension along which iterators work.</span>
+<span class="w">        </span><span class="sd">"""Dimension along which iterators work.</span>
 
 <span class="sd">        Its value is 0 (i.e. the first dimension) when the dataset is not</span>
 <span class="sd">        extendable, and self.extdim (where available) for extendable ones.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extdim</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="mi">0</span>  <span class="c1"># choose the first dimension</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">extdim</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">flavor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;python&quot;</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Type of the data object read from this leaf.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flavor</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Type of the data object read from this leaf.</span>
 
-<span class="sd">        It can be any of &#39;numpy&#39; or &#39;python&#39;.</span>
+<span class="sd">        It can be any of 'numpy' or 'python'.</span>
 
 <span class="sd">        You can (and are encouraged to) use this property to get, set</span>
 <span class="sd">        and delete the FLAVOR HDF5 attribute of the leaf. When the leaf</span>
 <span class="sd">        has no such attribute, the default flavor is used.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span>
 
     <span class="nd">@flavor</span><span class="o">.</span><span class="n">setter</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">flavor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flavor</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;python&quot;</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flavor</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flavor</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">_check_writable</span><span class="p">()</span>
         <span class="n">check_flavor</span><span class="p">(</span><span class="n">flavor</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">FLAVOR</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span> <span class="o">=</span> <span class="n">flavor</span>  <span class="c1"># logs the change</span>
@@ -413,13 +416,13 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">size_on_disk</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Size on disk of the object.</span>
+<span class="w">        </span><span class="sd">"""Size on disk of the object.</span>
 
-<span class="sd">        The size of this leaf&#39;s data in bytes as it is stored on disk.  If the</span>
+<span class="sd">        The size of this leaf's data in bytes as it is stored on disk.  If the</span>
 <span class="sd">        data is compressed, this shows the compressed size.  In the case of</span>
 <span class="sd">        uncompressed, chunked data, this may be slightly larger than the amount</span>
 <span class="sd">        of data, due to partially filled chunks.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_storage_size</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -428,35 +431,35 @@
         <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">new</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">filters</span><span class="p">:</span> <span class="n">Filters</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">byteorder</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;little&quot;</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">byteorder</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"little"</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">_log</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
         <span class="n">track_times</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_v_new</span> <span class="o">=</span> <span class="n">new</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Is this the first time the node has been created?&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Is this the first time the node has been created?"""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">nrowsinbuf</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        The number of rows that fits in internal input buffers.</span>
 
 <span class="sd">        You can change this to fine-tune the speed or memory</span>
 <span class="sd">        requirements of your application.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;numpy&quot;</span><span class="p">,</span> <span class="s2">&quot;python&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Private storage for the `flavor` property.&quot;&quot;&quot;</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"numpy"</span><span class="p">,</span> <span class="s2">"python"</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">        </span><span class="sd">"""Private storage for the `flavor` property."""</span>
 
         <span class="k">if</span> <span class="n">new</span><span class="p">:</span>
             <span class="c1"># Get filter properties from parent group if not given.</span>
             <span class="k">if</span> <span class="n">filters</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">filters</span> <span class="o">=</span> <span class="n">parentnode</span><span class="o">.</span><span class="n">_v_filters</span>
-            <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">&quot;filters&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">filters</span>  <span class="c1"># bypass the property</span>
+            <span class="bp">self</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">]</span> <span class="o">=</span> <span class="n">filters</span>  <span class="c1"># bypass the property</span>
 
-            <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">&quot;little&quot;</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">byteorder</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"little"</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">&quot;the byteorder can only take &#39;little&#39; or &#39;big&#39; values &quot;</span>
-                    <span class="s2">&quot;and you passed: </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">byteorder</span>
+                    <span class="s2">"the byteorder can only take 'little' or 'big' values "</span>
+                    <span class="sa">f</span><span class="s2">"and you passed: </span><span class="si">{</span><span class="n">byteorder</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span> <span class="o">=</span> <span class="n">byteorder</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;The byte ordering of the leaf data *on disk*.&quot;&quot;&quot;</span>
+<span class="w">            </span><span class="sd">"""The byte ordering of the leaf data *on disk*."""</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_want_track_times</span> <span class="o">=</span> <span class="n">track_times</span>
 
@@ -468,60 +471,100 @@
 <div class="viewcode-block" id="Leaf.__len__">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.__len__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the length of the main dimension of the leaf data.</span>
+<span class="w">        </span><span class="sd">"""Return the length of the main dimension of the leaf data.</span>
 
 <span class="sd">        Please note that this may raise an OverflowError on 32-bit platforms</span>
 <span class="sd">        for datasets having more than 2**31-1 rows.  This is a limitation of</span>
 <span class="sd">        Python that you can work around by using the nrows or shape attributes.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">nrows</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the string representation of the object.</span>
+<span class="w">        </span><span class="sd">"""Return the string representation of the object.</span>
 
 <span class="sd">        The string representation for this object is its pathname in the</span>
 <span class="sd">        HDF5 object tree plus some additional metainfo.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">filters</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">fletcher32</span><span class="p">:</span>
-            <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;fletcher32&quot;</span><span class="p">)</span>
+            <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"fletcher32"</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complevel</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">shuffle</span><span class="p">:</span>
-                <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;shuffle&quot;</span><span class="p">)</span>
+                <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"shuffle"</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">bitshuffle</span><span class="p">:</span>
-                <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;bitshuffle&quot;</span><span class="p">)</span>
-            <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complib</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complevel</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">)</span>
+                <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"bitshuffle"</span><span class="p">)</span>
+            <span class="n">filters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complib</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complevel</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">&quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_title</span><span class="si">!r}</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">filters</span><span class="p">)</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_title</span><span class="si">!r}</span><span class="s2">"</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_post_init_hook</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Code to be run after node creation and before creation logging.</span>
+<span class="w">        </span><span class="sd">"""Code to be run after node creation and before creation logging.</span>
 
-<span class="sd">        This method gets or sets the flavor of the leaf.</span>
+<span class="sd">        This method gets or sets the flavor of the leaf.  An existing leaf</span>
+<span class="sd">        whose raw data is stored in other files is refused unless the file</span>
+<span class="sd">        allows external links.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_g_post_init_hook</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_new</span><span class="p">:</span>  <span class="c1"># set flavor of new node</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span> <span class="o">=</span> <span class="n">internal_flavor</span>
             <span class="k">else</span><span class="p">:</span>  <span class="c1"># flavor set at creation time, do not log</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;PYTABLES_SYS_ATTRS&quot;</span><span class="p">]:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g__setattr</span><span class="p">(</span><span class="s2">&quot;FLAVOR&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">)</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"PYTABLES_SYS_ATTRS"</span><span class="p">]:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g__setattr</span><span class="p">(</span><span class="s2">"FLAVOR"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>  <span class="c1"># get flavor of existing node (if any)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;PYTABLES_SYS_ATTRS&quot;</span><span class="p">]:</span>
-                <span class="n">flavor</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">,</span> <span class="s2">&quot;FLAVOR&quot;</span><span class="p">,</span> <span class="n">internal_flavor</span><span class="p">)</span>
+            <span class="c1"># The raw data of a leaf may live in other files named by this</span>
+            <span class="c1"># one (external storage, virtual datasets).  HDF5 opens them</span>
+            <span class="c1"># itself when the leaf is read, so apply the same policy as</span>
+            <span class="c1"># ExternalLink before any read can happen.  Raising here makes</span>
+            <span class="c1"># the group load the leaf as UnImplemented, which cannot read.</span>
+            <span class="n">allowed</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ALLOW_EXTERNAL_DATA"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">allowed</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_classid</span> <span class="o">!=</span> <span class="s2">"UNIMPLEMENTED"</span><span class="p">:</span>
+                <span class="n">external</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_external_storage</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">external</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"leaf </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">!r}</span><span class="s2"> stores its data in "</span>
+                        <span class="sa">f</span><span class="s2">"other files (</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">external</span><span class="p">)</span><span class="si">}</span><span class="s2">); open "</span>
+                        <span class="s2">"this file with allow_external_data=True to "</span>
+                        <span class="s2">"read it"</span>
+                    <span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"PYTABLES_SYS_ATTRS"</span><span class="p">]:</span>
+                <span class="n">flavor</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">,</span> <span class="s2">"FLAVOR"</span><span class="p">,</span> <span class="n">internal_flavor</span><span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span> <span class="o">=</span> <span class="n">flavor_alias_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">flavor</span><span class="p">,</span> <span class="n">flavor</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span> <span class="o">=</span> <span class="n">internal_flavor</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_g_sync_datetime_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Save the unit of a new datetime array, or restore the atom from it.</span>
+
+<span class="sd">        The values are plain 64-bit integers for HDF5.  Their meaning depends</span>
+<span class="sd">        on this attribute, so it is used even if ``PYTABLES_SYS_ATTRS`` is</span>
+<span class="sd">        disabled.</span>
+
+<span class="sd">        """</span>
+        <span class="n">atom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">atom</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_new</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">atom</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"datetime"</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g__setattr</span><span class="p">(</span><span class="s2">"DATETIME_UNIT"</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">atom</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"int64"</span> <span class="ow">and</span> <span class="s2">"DATETIME_UNIT"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">:</span>
+            <span class="n">unit</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">DATETIME_UNIT</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">atom</span> <span class="o">=</span> <span class="n">DateTime64Atom</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">atom</span><span class="o">.</span><span class="n">dflt</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">; reading ``</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">}</span><span class="s2">`` as integers"</span><span class="p">,</span>
+                    <span class="n">DataTypeWarning</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_calc_chunkshape</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">expectedrows</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">rowsize</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">itemsize</span><span class="p">:</span> <span class="nb">int</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Calculate the shape for the HDF5 chunk.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Calculate the shape for the HDF5 chunk."""</span>
         <span class="c1"># In case of a scalar shape, return the unit chunksize</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="p">():</span>
             <span class="k">return</span> <span class="p">(</span><span class="n">SizeType</span><span class="p">(</span><span class="mi">1</span><span class="p">),)</span>
@@ -533,8 +576,8 @@
         <span class="n">complib</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="o">.</span><span class="n">complib</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="n">complib</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-            <span class="ow">and</span> <span class="n">complib</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;blosc2&quot;</span><span class="p">)</span>
-            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_classid</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;TABLE&quot;</span><span class="p">,</span> <span class="s2">&quot;CARRAY&quot;</span><span class="p">,</span> <span class="s2">&quot;EARRAY&quot;</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">complib</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"blosc2"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_c_classid</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"TABLE"</span><span class="p">,</span> <span class="s2">"CARRAY"</span><span class="p">,</span> <span class="s2">"EARRAY"</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="c1"># Blosc2 can introspect into blocks, so we can increase the</span>
             <span class="c1"># chunksize for improving HDF5 perf for its internal btree.</span>
@@ -545,15 +588,15 @@
             <span class="n">chunksize</span> <span class="o">*=</span> <span class="mi">16</span>
             <span class="c1"># Now, go explore the L3 size and try to find a smarter chunksize</span>
             <span class="n">cpu_info</span> <span class="o">=</span> <span class="n">get_cpu_info</span><span class="p">()</span>
-            <span class="k">if</span> <span class="s2">&quot;l3_cache_size&quot;</span> <span class="ow">in</span> <span class="n">cpu_info</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"l3_cache_size"</span> <span class="ow">in</span> <span class="n">cpu_info</span><span class="p">:</span>
                 <span class="c1"># In general, is a good idea to set the chunksize equal to L3</span>
-                <span class="n">l3_cache_size</span> <span class="o">=</span> <span class="n">cpu_info</span><span class="p">[</span><span class="s2">&quot;l3_cache_size&quot;</span><span class="p">]</span>
+                <span class="n">l3_cache_size</span> <span class="o">=</span> <span class="n">cpu_info</span><span class="p">[</span><span class="s2">"l3_cache_size"</span><span class="p">]</span>
                 <span class="c1"># cpuinfo sometimes returns cache sizes as strings (like,</span>
-                <span class="c1"># &quot;4096 KB&quot;), so refuse the temptation to guess and use the</span>
+                <span class="c1"># "4096 KB"), so refuse the temptation to guess and use the</span>
                 <span class="c1"># value only when it is an actual int.</span>
                 <span class="c1"># Also, sometimes cpuinfo does not return a correct L3 size;</span>
                 <span class="c1"># so in general, enforcing L3 &gt; L2 is a good sanity check.</span>
-                <span class="n">l2_cache_size</span> <span class="o">=</span> <span class="n">cpu_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;l2_cache_size&quot;</span><span class="p">,</span> <span class="s2">&quot;Not found&quot;</span><span class="p">)</span>
+                <span class="n">l2_cache_size</span> <span class="o">=</span> <span class="n">cpu_info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"l2_cache_size"</span><span class="p">,</span> <span class="s2">"Not found"</span><span class="p">)</span>
                 <span class="k">if</span> <span class="p">(</span>
                     <span class="nb">type</span><span class="p">(</span><span class="n">l3_cache_size</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span>
                     <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="n">l2_cache_size</span><span class="p">)</span> <span class="ow">is</span> <span class="nb">int</span>
@@ -562,16 +605,18 @@
                     <span class="n">chunksize</span> <span class="o">=</span> <span class="n">l3_cache_size</span>
             <span class="c1"># In Blosc2, the chunksize cannot be larger than 2 GB</span>
             <span class="c1"># BLOSC2_MAX_BUFFERSIZE</span>
-            <span class="k">if</span> <span class="n">chunksize</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">32</span><span class="p">:</span>
-                <span class="n">chunksize</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">32</span>
+            <span class="n">chunksize</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">chunksize</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">31</span> <span class="o">-</span> <span class="mi">32</span><span class="p">)</span>
 
         <span class="n">maindim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">maindim</span>
+
         <span class="c1"># Compute the chunknitems</span>
         <span class="n">chunknitems</span> <span class="o">=</span> <span class="n">chunksize</span> <span class="o">//</span> <span class="n">itemsize</span>
+
         <span class="c1"># Safeguard against itemsizes being extremely large</span>
         <span class="k">if</span> <span class="n">chunknitems</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">chunknitems</span> <span class="o">=</span> <span class="mi">1</span>
         <span class="n">chunkshape</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
         <span class="c1"># Check whether trimming the main dimension is enough</span>
         <span class="n">chunkshape</span><span class="p">[</span><span class="n">maindim</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
         <span class="n">newchunknitems</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">chunkshape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">SizeType</span><span class="p">)</span>
@@ -594,11 +639,11 @@
         <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">SizeType</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">chunkshape</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_calc_nrowsinbuf</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Calculate the number of rows that fits on a PyTables buffer.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Calculate the number of rows that fits on a PyTables buffer."""</span>
         <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span>
         <span class="c1"># Compute the nrowsinbuf</span>
         <span class="n">rowsize</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rowsize</span>
-        <span class="n">buffersize</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;IO_BUFFER_SIZE&quot;</span><span class="p">]</span>
+        <span class="n">buffersize</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"IO_BUFFER_SIZE"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">rowsize</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="n">buffersize</span> <span class="o">//</span> <span class="n">rowsize</span>
         <span class="k">else</span><span class="p">:</span>
@@ -608,29 +653,30 @@
         <span class="k">if</span> <span class="n">nrowsinbuf</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="n">nrowsinbuf</span> <span class="o">=</span> <span class="mi">1</span>
             <span class="c1"># If rowsize is too large, issue a Performance warning</span>
-            <span class="n">maxrowsize</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">&quot;BUFFER_TIMES&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="n">buffersize</span>
+            <span class="n">maxrowsize</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"BUFFER_TIMES"</span><span class="p">]</span> <span class="o">*</span> <span class="n">buffersize</span>
             <span class="k">if</span> <span class="n">rowsize</span> <span class="o">&gt;</span> <span class="n">maxrowsize</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;The Leaf ``</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">}</span><span class="s2">`` is exceeding the &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;maximum recommended rowsize (</span><span class="si">{</span><span class="n">maxrowsize</span><span class="si">}</span><span class="s2"> bytes); &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;be ready to see PyTables asking for *lots* &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;of memory and possibly slow I/O.  &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;You may want to reduce the rowsize by trimming the &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;value of dimensions that are orthogonal (and preferably &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;close) to the *main* dimension of this leave.  &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;Alternatively, in case you have specified a very &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;small/large chunksize, you may want to &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;increase/decrease it.&quot;</span><span class="p">,</span>
+                    <span class="sa">f</span><span class="s2">"The Leaf ``</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_v_pathname</span><span class="si">}</span><span class="s2">`` is exceeding the "</span>
+                    <span class="sa">f</span><span class="s2">"maximum recommended rowsize (</span><span class="si">{</span><span class="n">maxrowsize</span><span class="si">}</span><span class="s2"> bytes); "</span>
+                    <span class="sa">f</span><span class="s2">"be ready to see PyTables asking for *lots* "</span>
+                    <span class="sa">f</span><span class="s2">"of memory and possibly slow I/O.  "</span>
+                    <span class="sa">f</span><span class="s2">"You may want to reduce the rowsize by trimming the "</span>
+                    <span class="sa">f</span><span class="s2">"value of dimensions that are orthogonal (and preferably "</span>
+                    <span class="sa">f</span><span class="s2">"close) to the *main* dimension of this leave.  "</span>
+                    <span class="sa">f</span><span class="s2">"Alternatively, in case you have specified a very "</span>
+                    <span class="sa">f</span><span class="s2">"small/large chunksize, you may want to "</span>
+                    <span class="sa">f</span><span class="s2">"increase/decrease it."</span><span class="p">,</span>
                     <span class="n">PerformanceWarning</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
                 <span class="p">)</span>
         <span class="k">return</span> <span class="n">nrowsinbuf</span>
 
     <span class="c1"># This method is appropriate for calls to __getitem__ methods</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_process_range</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">stop</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">step</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">start</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">dim</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">warn_negstep</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
@@ -640,7 +686,7 @@
             <span class="n">nrows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span>
 
         <span class="k">if</span> <span class="n">warn_negstep</span> <span class="ow">and</span> <span class="n">step</span> <span class="ow">and</span> <span class="n">step</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;slice step cannot be negative&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"slice step cannot be negative"</span><span class="p">)</span>
 
         <span class="c1"># if start is not None: start = long(start)</span>
         <span class="c1"># if stop is not None: stop = long(stop)</span>
@@ -658,8 +704,8 @@
             <span class="c1"># nrows == 0 is a special case for empty objects</span>
             <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">nrows</span> <span class="o">&lt;=</span> <span class="n">start</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                    <span class="s2">&quot;start of range (</span><span class="si">%s</span><span class="s2">) is greater than &quot;</span>
-                    <span class="s2">&quot;number of rows (</span><span class="si">%s</span><span class="s2">)&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">nrows</span><span class="p">)</span>
+                    <span class="sa">f</span><span class="s2">"start of range (</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">) is greater than "</span>
+                    <span class="sa">f</span><span class="s2">"number of rows (</span><span class="si">{</span><span class="n">nrows</span><span class="si">}</span><span class="s2">)"</span>
                 <span class="p">)</span>
             <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span>
             <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>  <span class="c1"># corner case</span>
@@ -681,17 +727,17 @@
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Leaf</span><span class="p">:</span>
         <span class="c1"># Compute default arguments.</span>
-        <span class="n">start</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;start&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="n">stop</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;stop&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="n">step</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;step&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="n">title</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;title&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_title</span><span class="p">)</span>
-        <span class="n">filters</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;filters&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="p">)</span>
-        <span class="n">chunkshape</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;chunkshape&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="p">)</span>
-        <span class="n">copyuserattrs</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;copyuserattrs&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
-        <span class="n">stats</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;stats&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">chunkshape</span> <span class="o">==</span> <span class="s2">&quot;keep&quot;</span><span class="p">:</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"start"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">stop</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"stop"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"step"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">title</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_title</span><span class="p">)</span>
+        <span class="n">filters</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"filters"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">filters</span><span class="p">)</span>
+        <span class="n">chunkshape</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"chunkshape"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="p">)</span>
+        <span class="n">copyuserattrs</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"copyuserattrs"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="n">stats</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">chunkshape</span> <span class="o">==</span> <span class="s2">"keep"</span><span class="p">:</span>
             <span class="n">chunkshape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span>  <span class="c1"># Keep the original chunkshape</span>
-        <span class="k">elif</span> <span class="n">chunkshape</span> <span class="o">==</span> <span class="s2">&quot;auto&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">chunkshape</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
             <span class="n">chunkshape</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Will recompute chunkshape</span>
 
         <span class="c1"># Fix arguments with explicit None values for backwards compatibility.</span>
@@ -717,33 +763,35 @@
         <span class="c1"># Copy user attributes if requested (or the flavor at least).</span>
         <span class="k">if</span> <span class="n">copyuserattrs</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g_copy</span><span class="p">(</span><span class="n">new_node</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">,</span> <span class="n">copyclass</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="s2">&quot;FLAVOR&quot;</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">&quot;PYTABLES_SYS_ATTRS&quot;</span><span class="p">]:</span>
-                <span class="n">new_node</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g__setattr</span><span class="p">(</span><span class="s2">&quot;FLAVOR&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="p">(</span>
+            <span class="s2">"FLAVOR"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_attrs</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_file</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s2">"PYTABLES_SYS_ATTRS"</span><span class="p">]</span>
+        <span class="p">):</span>
+            <span class="n">new_node</span><span class="o">.</span><span class="n">_v_attrs</span><span class="o">.</span><span class="n">_g__setattr</span><span class="p">(</span><span class="s2">"FLAVOR"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span><span class="p">)</span>
         <span class="n">new_node</span><span class="o">.</span><span class="n">_flavor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_flavor</span>  <span class="c1"># update cached value</span>
 
         <span class="c1"># Update statistics if needed.</span>
         <span class="k">if</span> <span class="n">stats</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">stats</span><span class="p">[</span><span class="s2">&quot;leaves&quot;</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-            <span class="n">stats</span><span class="p">[</span><span class="s2">&quot;bytes&quot;</span><span class="p">]</span> <span class="o">+=</span> <span class="n">bytes_</span>
+            <span class="n">stats</span><span class="p">[</span><span class="s2">"leaves"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">stats</span><span class="p">[</span><span class="s2">"bytes"</span><span class="p">]</span> <span class="o">+=</span> <span class="n">bytes_</span>
 
         <span class="k">return</span> <span class="n">new_node</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_g_fix_byteorder_data</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">dbyteorder</span><span class="p">:</span> <span class="nb">str</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Fix the byteorder of data passed in constructors.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Fix the byteorder of data passed in constructors."""</span>
         <span class="n">dbyteorder</span> <span class="o">=</span> <span class="n">byteorders</span><span class="p">[</span><span class="n">dbyteorder</span><span class="p">]</span>
         <span class="c1"># If self.byteorder has not been passed as an argument of</span>
         <span class="c1"># the constructor, then set it to the same value of data.</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span> <span class="o">=</span> <span class="n">dbyteorder</span>
         <span class="c1"># Do an additional in-place byteswap of data if the in-memory</span>
-        <span class="c1"># byteorder doesn&#39;t match that of the on-disk.  This is the only</span>
+        <span class="c1"># byteorder doesn't match that of the on-disk.  This is the only</span>
         <span class="c1"># place that we have to do the conversion manually. In all the</span>
         <span class="c1"># other cases, it will be HDF5 the responsible for doing the</span>
         <span class="c1"># byteswap properly.</span>
-        <span class="k">if</span> <span class="n">dbyteorder</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;little&quot;</span><span class="p">,</span> <span class="s2">&quot;big&quot;</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">dbyteorder</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"little"</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">]:</span>
             <span class="k">if</span> <span class="n">dbyteorder</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span><span class="p">:</span>
                 <span class="c1"># if data is not writeable, do a copy first</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">writeable</span><span class="p">:</span>
@@ -752,11 +800,11 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="c1"># Fix the byteorder again, no matter which byteorder have</span>
             <span class="c1"># specified the user in the constructor.</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span> <span class="o">=</span> <span class="s2">&quot;irrelevant&quot;</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">byteorder</span> <span class="o">=</span> <span class="s2">"irrelevant"</span>
         <span class="k">return</span> <span class="n">data</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_point_selection</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="nb">tuple</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Perform a point-wise selection.</span>
+<span class="w">        </span><span class="sd">"""Perform a point-wise selection.</span>
 
 <span class="sd">        `key` can be any of the following items:</span>
 
@@ -778,62 +826,71 @@
 <span class="sd">        This is useful for whatever `Leaf` instance implementing a</span>
 <span class="sd">        point-wise selection.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="n">input_key</span> <span class="o">=</span> <span class="n">key</span>
         <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
             <span class="c1"># Try to convert key to a numpy array.  If not possible,</span>
-            <span class="c1"># a TypeError will be issued (to be catched later on).</span>
+            <span class="c1"># a TypeError will be issued (to be caught later on).</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">key</span> <span class="o">=</span> <span class="n">toarray</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
         <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid index or slice: </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="c1"># Protection against empty keys</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;i8&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;b&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"b"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">key</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">1</span><span class="p">]:</span>
+                <span class="c1"># A 1-D mask on a multidimensional dataset selects along the</span>
+                <span class="c1"># first axis, like in NumPy.  Leave it to the fancy selection.</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid coordinates: </span><span class="si">{</span><span class="n">input_key</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                    <span class="s2">&quot;Boolean indexing array has incompatible shape&quot;</span>
+                    <span class="s2">"Boolean indexing array has incompatible shape"</span>
                 <span class="p">)</span>
             <span class="c1"># Get the True coordinates (64-bit indices!)</span>
-            <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;i8&quot;</span><span class="p">)</span>
+            <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">)</span>
             <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;i&quot;</span> <span class="ow">or</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">&quot;u&quot;</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"i"</span> <span class="ow">or</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"u"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"u"</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">key</span> <span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">"Index out of bounds"</span><span class="p">)</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                    <span class="s2">&quot;Coordinate indexing array has incompatible shape&quot;</span>
+                    <span class="s2">"Coordinate indexing array has incompatible shape"</span>
                 <span class="p">)</span>
-            <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
                     <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                        <span class="s2">&quot;Coordinate indexing array has incompatible shape&quot;</span>
+                        <span class="s2">"Coordinate indexing array has incompatible shape"</span>
                     <span class="p">)</span>
-                <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;i8&quot;</span><span class="p">)</span>
+                <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">)</span>
                 <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="c1"># For 1-dimensional datasets</span>
-                <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;i8&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="c1"># A 1-D list of indices on a multidimensional dataset</span>
+                    <span class="c1"># selects along the first axis, like in NumPy.  Leave it</span>
+                    <span class="c1"># to the fancy selection.</span>
+                    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid coordinates: </span><span class="si">{</span><span class="n">input_key</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">)</span>
 
             <span class="c1"># handle negative indices</span>
-            <span class="n">base</span> <span class="o">=</span> <span class="n">coords</span> <span class="k">if</span> <span class="n">coords</span><span class="o">.</span><span class="n">base</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">coords</span><span class="o">.</span><span class="n">base</span>
-            <span class="k">if</span> <span class="n">base</span> <span class="ow">is</span> <span class="n">input_key</span><span class="p">:</span>
-                <span class="c1"># never modify the original &quot;key&quot; data</span>
-                <span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-
             <span class="n">idx</span> <span class="o">=</span> <span class="n">coords</span> <span class="o">&lt;</span> <span class="mi">0</span>
-            <span class="n">coords</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">coords</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)[</span><span class="n">idx</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">idx</span><span class="p">):</span>
+                <span class="c1"># never modify the original "key" data</span>
+                <span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                <span class="n">coords</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">coords</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)[</span><span class="n">idx</span><span class="p">]</span>
 
             <span class="c1"># bounds check</span>
             <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">coords</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">coords</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">&quot;Index out of bounds&quot;</span><span class="p">)</span>
+                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">"Index out of bounds"</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;Only integer coordinates allowed.&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Only integer coordinates allowed."</span><span class="p">)</span>
         <span class="c1"># We absolutely need a contiguous array</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">coords</span><span class="o">.</span><span class="n">flags</span><span class="o">.</span><span class="n">contiguous</span><span class="p">:</span>
             <span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -841,49 +898,53 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_chunked</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">NotChunkedError</span><span class="p">(</span><span class="s2">&quot;The dataset is not chunked&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">NotChunkedError</span><span class="p">(</span><span class="s2">"The dataset is not chunked"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_chunk_within</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ndim</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Chunk coordinates do not match dataset shape: &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">coords</span><span class="si">}</span><span class="s2"> !~ </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Chunk coordinates do not match dataset shape: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coords</span><span class="si">}</span><span class="s2"> !~ </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">c</span> <span class="o">&gt;=</span> <span class="n">s</span> <span class="k">for</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">c</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">c</span> <span class="o">&gt;=</span> <span class="n">s</span> <span class="k">for</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Chunk coordinates not within dataset shape: &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">coords</span><span class="si">}</span><span class="s2"> &lt;&gt; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Chunk coordinates not within dataset shape: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coords</span><span class="si">}</span><span class="s2"> &lt;&gt; </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_check_chunk_coords</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span> <span class="o">%</span> <span class="n">cs</span> <span class="k">for</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">cs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">c</span> <span class="o">%</span> <span class="n">cs</span> <span class="k">for</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">cs</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">raise</span> <span class="n">NotChunkAlignedError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Coordinates are not multiples of chunk shape: &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="si">}</span><span class="s2"> !* </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Coordinates are not multiples of chunk shape: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="si">}</span><span class="s2"> !* </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">chunkshape</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
 
     <span class="c1"># Tree manipulation</span>
 <div class="viewcode-block" id="Leaf.remove">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.remove">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove this node from the hierarchy.</span>
+<span class="w">        </span><span class="sd">"""Remove this node from the hierarchy.</span>
 
 <span class="sd">        This method has the behavior described</span>
 <span class="sd">        in :meth:`Node._f_remove`. Please note that there is no recursive flag</span>
 <span class="sd">        since leaves do not have child nodes.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_remove</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Leaf.rename">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.rename">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">rename</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">newname</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Rename this node in place.</span>
+<span class="w">        </span><span class="sd">"""Rename this node in place.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_rename()`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_rename</span><span class="p">(</span><span class="n">newname</span><span class="p">)</span></div>
 
 
@@ -896,11 +957,11 @@
         <span class="n">overwrite</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="n">createparents</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Move or rename this node.</span>
+<span class="w">        </span><span class="sd">"""Move or rename this node.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_move`</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_move</span><span class="p">(</span><span class="n">newparent</span><span class="p">,</span> <span class="n">newname</span><span class="p">,</span> <span class="n">overwrite</span><span class="p">,</span> <span class="n">createparents</span><span class="p">)</span></div>
 
 
@@ -914,7 +975,7 @@
         <span class="n">createparents</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Leaf</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Copy this node and return the new one.</span>
+<span class="w">        </span><span class="sd">"""Copy this node and return the new one.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_copy`. Please</span>
 <span class="sd">        note that there is no recursive flag since leaves do not have child</span>
@@ -941,12 +1002,17 @@
 <span class="sd">            You can prevent the user attributes from being copied by setting</span>
 <span class="sd">            this parameter to False. The default is to copy them.</span>
 <span class="sd">        start, stop, step : int</span>
-<span class="sd">            Specify the range of rows to be copied; the default is to copy all</span>
-<span class="sd">            the rows.</span>
+<span class="sd">            Specify the range of rows to be copied, with the same meaning as</span>
+<span class="sd">            in a Python slice; the default is to copy all the rows.</span>
+
+<span class="sd">            .. versionchanged:: 3.12</span>
+<span class="sd">               A *start* with no *stop* now copies the rows from *start* to</span>
+<span class="sd">               the last one.  Previously only one row was copied.</span>
+
 <span class="sd">        stats</span>
 <span class="sd">            This argument may be used to collect statistics on the copy</span>
-<span class="sd">            process. When used, it should be a dictionary with keys &#39;groups&#39;,</span>
-<span class="sd">            &#39;leaves&#39; and &#39;bytes&#39; having a numeric value. Their values will be</span>
+<span class="sd">            process. When used, it should be a dictionary with keys 'groups',</span>
+<span class="sd">            'leaves' and 'bytes' having a numeric value. Their values will be</span>
 <span class="sd">            incremented to reflect the number of groups, leaves and bytes,</span>
 <span class="sd">            respectively, that have been copied during the operation.</span>
 <span class="sd">        chunkshape</span>
@@ -958,7 +1024,7 @@
 <span class="sd">            dimension.  Any other value should be an integer or a tuple</span>
 <span class="sd">            matching the dimensions of the leaf.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_f_copy</span><span class="p">(</span>
             <span class="n">newparent</span><span class="p">,</span>
             <span class="n">newname</span><span class="p">,</span>
@@ -971,7 +1037,7 @@
 <div class="viewcode-block" id="Leaf.truncate">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.truncate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">truncate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Truncate the main dimension to be size rows.</span>
+<span class="w">        </span><span class="sd">"""Truncate the main dimension to be size rows.</span>
 
 <span class="sd">        If the main dimension previously was larger than this size, the extra</span>
 <span class="sd">        data is lost.  If the main dimension previously was shorter, it is</span>
@@ -980,21 +1046,21 @@
 <span class="sd">        The truncation operation can only be applied to *enlargeable* datasets,</span>
 <span class="sd">        else a TypeError will be raised.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="c1"># A non-enlargeable arrays (Array, CArray) cannot be truncated</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">extdim</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;non-enlargeable datasets cannot be truncated&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"non-enlargeable datasets cannot be truncated"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_truncate</span><span class="p">(</span><span class="n">size</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Leaf.isvisible">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.isvisible">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">isvisible</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return True if this node is visible.</span>
+<span class="w">        </span><span class="sd">"""Return True if this node is visible.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_isvisible()`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_f_isvisible</span><span class="p">()</span></div>
 
 
@@ -1002,33 +1068,33 @@
 <div class="viewcode-block" id="Leaf.get_attr">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.get_attr">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get a PyTables attribute from this node.</span>
+<span class="w">        </span><span class="sd">"""Get a PyTables attribute from this node.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_getattr`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_f_getattr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Leaf.set_attr">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.set_attr">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">set_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set a PyTables attribute for this node.</span>
+<span class="w">        </span><span class="sd">"""Set a PyTables attribute for this node.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_setattr()`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_setattr</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Leaf.del_attr">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.del_attr">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">del_attr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Delete a PyTables attribute from this node.</span>
+<span class="w">        </span><span class="sd">"""Delete a PyTables attribute from this node.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node_f_delAttr`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_delattr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span></div>
 
 
@@ -1036,33 +1102,33 @@
 <div class="viewcode-block" id="Leaf.flush">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.flush">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">flush</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Flush pending data to disk.</span>
+<span class="w">        </span><span class="sd">"""Flush pending data to disk.</span>
 
 <span class="sd">        Saves whatever remaining buffered data to disk. It also releases</span>
 <span class="sd">        I/O buffers, so if you are filling many datasets in the same</span>
 <span class="sd">        PyTables session, please call flush() extensively so as to help</span>
 <span class="sd">        PyTables to keep memory requirements low.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_flush</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Leaf.chunk_info">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.chunk_info">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">chunk_info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">ChunkInfo</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get storage information about the chunk containing the `coords`.</span>
+<span class="w">        </span><span class="sd">"""Get storage information about the chunk containing the `coords`.</span>
 
 <span class="sd">        The coordinates `coords` are a tuple of integers with the same rank as</span>
 <span class="sd">        the dataset.</span>
 
 <span class="sd">        Return a :class:`ChunkInfo` instance with the information.</span>
 
-<span class="sd">        The coordinates need not be aligined with chunk boundaries.  This</span>
+<span class="sd">        The coordinates need not be aligned with chunk boundaries.  This</span>
 <span class="sd">        means that this method may be used to get the start coordinates of the</span>
 <span class="sd">        chunk that contains the item at the given coordinates, for use with</span>
 <span class="sd">        other direct chunking operations (see :attr:`ChunkInfo.start`).</span>
 
-<span class="sd">        If the coordinates are within the dataset&#39;s shape but there is no such</span>
+<span class="sd">        If the coordinates are within the dataset's shape but there is no such</span>
 <span class="sd">        chunk in storage (missing chunk), a :class:`ChunkInfo` with a valid</span>
 <span class="sd">        ``start`` and ``filter_mask = offset = size = None`` is returned.  If</span>
 <span class="sd">        the coordinates are beyond the shape, :exc:`IndexError` is raised</span>
@@ -1071,7 +1137,7 @@
 <span class="sd">        Calling this method on a non-chunked dataset raises a</span>
 <span class="sd">        :exc:`NotChunkedError`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunked</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunk_within</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
 
@@ -1092,7 +1158,7 @@
         <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
         <span class="n">out</span><span class="p">:</span> <span class="nb">bytearray</span> <span class="o">|</span> <span class="n">NPByteArray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="nb">memoryview</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the raw chunk that starts at the given `coords` from storage.</span>
+<span class="w">        </span><span class="sd">"""Get the raw chunk that starts at the given `coords` from storage.</span>
 
 <span class="sd">        The coordinates `coords` are a tuple of integers with the same rank as</span>
 <span class="sd">        the dataset.  If they are not multiples of its chunkshape,</span>
@@ -1103,32 +1169,36 @@
 <span class="sd">        (use :meth:`chunk_info()` to get the required capacity).</span>
 
 <span class="sd">        The obtained data is supposed to have gone at storage time through</span>
-<span class="sd">        dataset filters, minus those in the chunk&#39;s filter mask (use</span>
+<span class="sd">        dataset filters, minus those in the chunk's filter mask (use</span>
 <span class="sd">        :meth:`chunk_info()` to get it).</span>
 
-<span class="sd">        Return the chunk&#39;s raw content, either as a `bytes` instance (if `out`</span>
+<span class="sd">        Return the chunk's raw content, either as a `bytes` instance (if `out`</span>
 <span class="sd">        is ``None``) or as a `memoryview` over the object given as `out`.</span>
 
-<span class="sd">        Reading a chunk within the dataset&#39;s shape, but not in storage</span>
+<span class="sd">        Reading a chunk within the dataset's shape, but not in storage</span>
 <span class="sd">        (missing chunk) raises a :exc:`NoSuchChunkError`.  If the chunk is</span>
 <span class="sd">        beyond the shape, :exc:`IndexError` is raised.</span>
 
 <span class="sd">        Calling this method on a non-chunked dataset raises a</span>
 <span class="sd">        :exc:`NotChunkedError`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunked</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunk_within</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunk_coords</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;u1&quot;</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+            <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">out</span><span class="p">),),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"u1"</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">out</span><span class="p">)</span>
+            <span class="c1"># An immutable object still exports a buffer, and HDF5 writes</span>
+            <span class="c1"># through the raw pointer taken from it.</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="s2">"WRITEABLE"</span><span class="p">]:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"output buffer is read-only"</span><span class="p">)</span>
 
         <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">SizeType</span><span class="p">)</span>
         <span class="n">chunk</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_g_read_chunk</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">chunk</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">NoSuchChunkError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">&quot;Can&#39;t read missing chunk at coordinates &quot;</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">"Can't read missing chunk at coordinates </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">chunk</span><span class="o">.</span><span class="n">tobytes</span><span class="p">()</span> <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></div>
 
@@ -1138,7 +1208,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">write_chunk</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">coords</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="n">BufferLike</span><span class="p">,</span> <span class="n">filter_mask</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Write `data` to storage for the chunk starting at the given `coords`.</span>
+<span class="w">        </span><span class="sd">"""Write `data` to storage for the chunk starting at the given `coords`.</span>
 
 <span class="sd">        The coordinates `coords` are a tuple of integers with the same rank as</span>
 <span class="sd">        the dataset.  If they are not multiples of its chunkshape,</span>
@@ -1149,37 +1219,37 @@
 <span class="sd">        be saved along data; see :attr:`ChunkInfo.filter_mask`).</span>
 
 <span class="sd">        Writing a chunk which is already in storage replaces it, otherwise it</span>
-<span class="sd">        is added to storage as long as it is within the dataset&#39;s shape</span>
+<span class="sd">        is added to storage as long as it is within the dataset's shape</span>
 <span class="sd">        (missing chunk).  This means that you may use :meth:`truncate()` to</span>
 <span class="sd">        grow an enlargeable dataset cheaply (as no chunk data is written),</span>
 <span class="sd">        then sparsely write selected chunks in arbitrary order.</span>
 
-<span class="sd">        If the chunk is beyond the dataset&#39;s shape, :exc:`IndexError` is</span>
+<span class="sd">        If the chunk is beyond the dataset's shape, :exc:`IndexError` is</span>
 <span class="sd">        raised.</span>
 
 <span class="sd">        Calling this method on a non-chunked dataset raises a</span>
 <span class="sd">        :exc:`NotChunkedError`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunked</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunk_within</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_chunk_coords</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span>
 
         <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">SizeType</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;u1&quot;</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">),),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"u1"</span><span class="p">,</span> <span class="n">buffer</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_g_write_chunk</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">filter_mask</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Leaf._f_close">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf._f_close">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_f_close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flush</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Close this node in the tree.</span>
+<span class="w">        </span><span class="sd">"""Close this node in the tree.</span>
 
 <span class="sd">        This method has the behavior described in :meth:`Node._f_close`.</span>
 <span class="sd">        Besides that, the optional argument flush tells whether to flush</span>
 <span class="sd">        pending data to disk or not before closing.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_v_isopen</span><span class="p">:</span>
             <span class="k">return</span>  <span class="c1"># the node is already closed or not initialized</span>
 
@@ -1187,7 +1257,7 @@
         <span class="c1"># internal buffers of HDF5 will be flushed afterwards during the</span>
         <span class="c1"># self._g_close() call.  Avoiding an unnecessary flush()</span>
         <span class="c1"># operation accelerates the closing for the unbuffered leaves.</span>
-        <span class="k">if</span> <span class="n">flush</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;_v_iobuf&quot;</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">flush</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_v_iobuf"</span><span class="p">):</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
 
         <span class="c1"># Close the dataset and release resources</span>
@@ -1200,11 +1270,11 @@
 <div class="viewcode-block" id="Leaf.close">
 <a class="viewcode-back" href="../../usersguide/libref/hierarchy_classes.html#tables.Leaf.close">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">flush</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Close this node in the tree.</span>
+<span class="w">        </span><span class="sd">"""Close this node in the tree.</span>
 
 <span class="sd">        This method is completely equivalent to :meth:`Leaf._f_close`.</span>
 
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_f_close</span><span class="p">(</span><span class="n">flush</span><span class="p">)</span></div>
 </div>
 
@@ -1217,7 +1287,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2011–2026, PyTables maintainers.</p>
+    <p>&#169; Copyright 2011-2026, PyTables maintainers.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
